@@ -75,7 +75,7 @@ function SelectContent({
         data-slot="select-content"
         position={position}
         className={cn(
-          'relative z-50 max-h-96 min-w-32 overflow-hidden rounded-xl',
+          'relative z-50 max-h-96 min-w-32 overflow-hidden overflow-anchor-none rounded-xl',
           'border border-neutral-200 bg-white text-neutral-900 shadow-lg',
           // ✨ tw-animate-css transitions
           'data-[state=open]:animate-in data-[state=closed]:animate-out',

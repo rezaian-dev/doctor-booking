@@ -3,6 +3,7 @@ import { hash } from 'bcryptjs';
 import { cookies } from 'next/headers';
 import { getAuthUserDoc } from '@/lib/auth/session';
 import { checkDuplicatesForUpdate } from '@/lib/utils/check-duplicates';
+import { toPublicUser } from '@/lib/auth/public-user';
 
 const ALLOWED = ['firstName', 'lastName', 'email', 'phone', 'nationalCode', 'birthDate', 'gender', 'city'] as const;
 
@@ -17,8 +18,8 @@ export async function GET() {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { password, ...data } = user.toObject();
-    return NextResponse.json({ success: true, user: data });
+    // 🔐 Exclude the password explicitly; PATCH can add it after the query.
+    return NextResponse.json({ success: true, user: toPublicUser(user) });
   } catch {
     return NextResponse.json({ error: 'خطای سرور' }, { status: 500 });
   }
@@ -68,8 +69,8 @@ export async function PATCH(req: NextRequest) {
     Object.assign(user, updates);
     await user.save();
 
-    const { password, ...data } = user.toObject();
-    return NextResponse.json({ success: true, user: data });
+    // 🔐 Exclude the password explicitly; PATCH can add it after the query.
+    return NextResponse.json({ success: true, user: toPublicUser(user) });
   } catch (error: unknown) {
     // 🔑 Narrow MongoDB error shape for safe property access
     const mongoErr = error as { code?: number; keyPattern?: Record<string, unknown>; name?: string };

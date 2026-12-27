@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils/cn';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -59,14 +59,17 @@ const DoctorReview = ({ doctorData, onSubmitReview, isLoggedIn, alreadyReviewed 
   // 🔒 Prevent unauthorized submission
   const { guard } = useAuthGuard(isLoggedIn);
 
-  const { handleSubmit, watch, setValue, formState: { errors } } =
+  const { control, handleSubmit, setValue, formState: { errors } } =
     useForm<ReviewFormData>({
       resolver: zodResolver(reviewSchema),
       mode: 'onChange',
       defaultValues: { rating: 0, recommendation: '' as ReviewFormData['recommendation'], comment: '' },
     });
 
-  const { rating, recommendation, comment } = watch();
+  // 🧲 Field-level subscriptions keep form reads memoizable for React Compiler.
+  const rating = useWatch({ control, name: 'rating' });
+  const recommendation = useWatch({ control, name: 'recommendation' });
+  const comment = useWatch({ control, name: 'comment' });
   const commentLen = comment?.length ?? 0;
   const busy = loading || redirecting;
 

@@ -153,6 +153,7 @@ function CalendarDayButton({
       ref={ref}
       className={cn(
         'w-6 h-6 rounded-full',
+        className,
         // 🚫 Disabled (kept for reuse elsewhere) → readable muted gray, never white-on-white
         modifiers.disabled ? 'text-neutral-300 cursor-not-allowed' : 'cursor-pointer',
         // 📍 Today → bold & dark (no green)

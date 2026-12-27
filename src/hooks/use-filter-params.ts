@@ -69,27 +69,53 @@ export function useFilterParams() {
   });
 
   const url = committed as FilterState;
-  const [draft, setDraft] = useState<FilterState>(url);
+  const urlKey = JSON.stringify(url);
+  const [draftState, setDraftState] = useState<{
+    urlKey: string;
+    value: FilterState;
+  }>(() => ({ urlKey, value: url }));
+  const draft = draftState.urlKey === urlKey ? draftState.value : url;
 
-  const setPatch     = useCallback((p: Partial<FilterState>) => setDraft(prev => ({ ...prev, ...p })), []);
-  const setArrayField = useCallback((key: ArrayFilterKey, vals: string[]) =>
-    setDraft(prev => ({ ...prev, [key]: [...new Set(vals)] })), []);
+  const updateDraft = useCallback(
+    (update: (current: FilterState) => FilterState) => {
+      setDraftState((previous) => {
+        const current = previous.urlKey === urlKey ? previous.value : url;
+        return { urlKey, value: update(current) };
+      });
+    },
+    [url, urlKey],
+  );
 
-  const commit = useCallback((f: FilterState) => setCommitted({ ...f }), [setCommitted]);
-  const apply  = useCallback(() => commit(draft), [draft, commit]);
-  const reset  = useCallback(() => { setDraft(EMPTY_FILTERS); setCommitted(EMPTY_FILTERS); }, [setCommitted]);
+  const setPatch = useCallback(
+    (patch: Partial<FilterState>) =>
+      updateDraft((current) => ({ ...current, ...patch })),
+    [updateDraft],
+  );
+  const setArrayField = useCallback(
+    (key: ArrayFilterKey, values: string[]) =>
+      updateDraft((current) => ({
+        ...current,
+        [key]: [...new Set(values)],
+      })),
+    [updateDraft],
+  );
+
+  const commit = useCallback(
+    (filters: FilterState) => setCommitted({ ...filters }),
+    [setCommitted],
+  );
+  const apply = useCallback(() => commit(draft), [draft, commit]);
+  const reset = useCallback(() => {
+    updateDraft(() => EMPTY_FILTERS);
+    setCommitted(EMPTY_FILTERS);
+  }, [setCommitted, updateDraft]);
 
   // 🔑 Realtime removal: commit only when an applied filter is unchecked
   useEffect(() => {
-    if (!filtersEqual(draft, url) && hasRemovedFromCommitted(draft, url)) commit(draft);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [draft]);
-
-  // 🔄 Sync draft ← URL on browser back/forward
-  useEffect(() => {
-    setDraft(url);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [JSON.stringify(url)]);
+    if (!filtersEqual(draft, url) && hasRemovedFromCommitted(draft, url)) {
+      commit(draft);
+    }
+  }, [commit, draft, url]);
 
   return {
     draft, committed: url,

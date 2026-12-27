@@ -1,5 +1,6 @@
-// No next/* imports — not-found renders outside normal router context.
-import type { FC } from 'react';
+import type { FC } from "react";
+import Image from "next/image";
+import Link from "next/link";
 
 const NotFoundPage: FC = () => {
   return (
@@ -12,10 +13,7 @@ const NotFoundPage: FC = () => {
         <div className="flex flex-col md:flex-row items-center md:justify-start justify-center gap-6 sm:gap-8 lg:gap-12 xl:gap-16 max-w-7xl mx-auto">
           <section className="shrink-0 w-full sm:w-auto" aria-label="404 error illustration">
             <div className="relative w-full max-w-70 sm:max-w-sm md:max-w-md lg:max-w-lg xl:max-w-xl mx-auto lg:mx-0">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              {/* loading="lazy" suppresses the <link rel="preload"> Next.js emits for
-                  not-found boundary images — they're never used on normal page loads. */}
-              <img
+              <Image
                 src="/images/404.png"
                 alt="صفحه مورد نظر یافت نشد - خطای 404"
                 width={788}
@@ -39,14 +37,13 @@ const NotFoundPage: FC = () => {
             </p>
 
             <div className="pt-2 sm:pt-3 lg:pt-4">
-              {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-              <a
+              <Link
                 href="/"
                 className="inline-flex items-center justify-center h-10 px-6 bg-white border-2 border-primary-500 text-primary-500 rounded-lg font-semibold text-sm hover:bg-primary-50 hover:border-primary-600 hover:text-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 active:scale-95 transition-all duration-200 ease-in-out shadow-sm hover:shadow-md"
                 aria-label="بازگشت به صفحه اصلی"
               >
                 بازگشت به صفحه اصلی
-              </a>
+              </Link>
             </div>
           </section>
         </div>

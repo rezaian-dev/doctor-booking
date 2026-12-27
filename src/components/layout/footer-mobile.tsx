@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { Phone, Smartphone } from "lucide-react";
 import { NewsletterForm } from "@/components/layout/newsletter-form";
 import { QUICK_LINKS, MOBILE_NUMBERS, OFFICE_NUMBERS, SOCIAL_LINKS } from "@/lib/constants/footer-data";
@@ -41,7 +42,7 @@ export default function FooterMobile() {
 
         <div className="mt-6 pt-6 border-t pb-10 border-neutral-100">
           <div className="flex items-center justify-end gap-x-2">
-            <img src="/images/logo.jpg" width={25} height={25} alt="لوگو دکتر رزرو" className="w-7.5 h-7 object-contain" />
+            <Image src="/images/logo.jpg" width={25} height={25} alt="لوگو دکتر رزرو" className="w-7.5 h-7 object-contain" />
             <h2 className="text-xl font-bold">دکتر<span className="text-primary-500"> رزرو </span></h2>
           </div>
         </div>

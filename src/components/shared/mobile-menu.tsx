@@ -5,6 +5,7 @@
 
 import { useRef, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import dynamic from 'next/dynamic';
 import { Menu } from 'lucide-react';
 import { HeaderAvatar } from '@/components/shared/header-avatar';
@@ -61,7 +62,7 @@ export function MobileMenu({ navItems, user, unreadCount = 0, isAuthLoading = fa
 
       {/* 🏠 Logo */}
       <Link href="/" className="flex items-center gap-x-2" aria-label="صفحه اصلی">
-        <img src="/images/logo.jpg" alt="دکتر رزرو" width={32} height={32} className="size-6 sm:size-8" />
+        <Image src="/images/logo.jpg" alt="دکتر رزرو" width={32} height={32} className="size-6 sm:size-8" />
         <span className="text-lg font-medium">دکتر <span className="text-primary-600">رزرو</span></span>
       </Link>
 

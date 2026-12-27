@@ -2,6 +2,7 @@
 //    Component used by both the dynamic Header and static HomeHeader; only auth slots differ. 🧠
 import type { ReactNode } from "react";
 import Link from "next/link";
+import Image from "next/image";
 
 import { NavActiveLink } from "@/components/shared/nav-active-link";
 
@@ -32,7 +33,7 @@ export function HeaderShell({ mobileSlot, desktopUserSlot }: HeaderShellProps) {
 
         {/* ── Desktop logo ── */}
         <Link href="/" className="z-10 hidden items-center gap-2 md:flex" aria-label="صفحه اصلی">
-          <img src="/images/logo.jpg" alt="دکتر رزرو" width={32} height={32} className="size-8" />
+          <Image src="/images/logo.jpg" alt="دکتر رزرو" width={32} height={32} className="size-8" />
           <span className="text-lg font-medium">دکتر <span className="text-primary-600">رزرو</span></span>
         </Link>
 

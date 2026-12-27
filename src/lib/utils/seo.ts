@@ -15,7 +15,7 @@ export const OG_IMAGE = {
 type OgImage = { url: string; alt?: string };
 
 export interface PageSeo {
-  title: string; // 🏷️ Full <title> — kept verbatim, no auto-suffix
+  title: string; // 🏷️ Page title — the root template adds the brand once
   description?: string; // 📝 Meta + OG description
   canonical?: string; // 🔗 alternates.canonical
   keywords?: Metadata["keywords"]; // 🔑 Optional keywords
@@ -37,13 +37,13 @@ export function pageMetadata({
   // 🖼️ Per-page images win; otherwise fall back to the branded default card
   const ogImages = images ?? [OG_IMAGE];
   return {
-    title: { absolute: title },
+    title,
     ...(description ? { description } : {}),
     ...(keywords ? { keywords } : {}),
     ...(robots ? { robots } : {}),
     ...(canonical ? { alternates: { canonical } } : {}),
     openGraph: {
-      title: { absolute: title },
+      title,
       ...(description ? { description } : {}),
       locale: OG_LOCALE,
       type: ogType,
@@ -51,7 +51,7 @@ export function pageMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: { absolute: title },
+      title,
       ...(description ? { description } : {}),
       images: ogImages,
     },

@@ -290,13 +290,17 @@ function ComboboxChipsInput({
   ...props
 }: ComboboxPrimitive.Input.Props) {
   return (
-    <ComboboxPrimitive.Input
-      data-slot="combobox-chip-input"
-      // 🩹 base-ui sets an internal useId-based id; suppress a11y-only SSR↔CSR drift
-      suppressHydrationWarning
-      className={cn("min-w-16 flex-1 outline-none", className)}
-      {...props}
-    />
+    <>
+      <ComboboxPrimitive.Input
+        data-slot="combobox-chip-input"
+        // 🩹 base-ui sets an internal useId-based id; suppress a11y-only SSR↔CSR drift
+        suppressHydrationWarning
+        className={cn("min-w-16 flex-1 outline-none", className)}
+        {...props}
+      />
+      {/* 🧩 An input is void; optional children belong beside it in the chips container. */}
+      {children}
+    </>
   )
 }
 

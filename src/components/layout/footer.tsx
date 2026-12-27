@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { Phone, Smartphone } from "lucide-react";
 import { NewsletterForm } from "@/components/layout/newsletter-form";
 import { QUICK_LINKS, MOBILE_NUMBERS, OFFICE_NUMBERS } from "@/lib/constants/footer-data";
@@ -39,7 +40,7 @@ export default function Footer() {
         <div className="flex flex-col md:flex-row items-center justify-between mt-6.75 gap-y-4">
           <FooterSocialRow iconSize={26} />
           <div className="flex items-center gap-x-4">
-            <img src="/images/logo.jpg" width={30} height={28} alt="لوگو دکتر رزرو" className="w-7.5 h-7 object-contain" loading="lazy" />
+            <Image src="/images/logo.jpg" width={30} height={28} alt="لوگو دکتر رزرو" className="w-7.5 h-7 object-contain" loading="lazy" />
             <h2 className="text-2xl font-bold">دکتر<span className="text-primary-500"> رزرو </span></h2>
           </div>
         </div>

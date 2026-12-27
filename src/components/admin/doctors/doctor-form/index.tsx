@@ -4,7 +4,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LoaderCircle, CalendarDays, Save, X } from "lucide-react";
 import { toast } from "sonner";
@@ -18,10 +18,10 @@ import { DOCTOR_FILTERS } from "@/lib/constants/filters";
 import { isPastJalaliDate } from "@/hooks/use-jalaali";
 
 import { Section, type DoctorFormInput } from "./section";
-import { DoctorPhotoSection } from "./photo-section";
+import { DoctorPhotoSection } from "./doctor-photo-section";
 import { DoctorBasicInfoSection } from "./basic-info-section";
 import { DoctorVisitSection } from "./visit-section";
-import { DoctorContactSection } from "./contact-section";
+import { DoctorContactSection } from "./doctor-contact-section";
 
 /* ── Option lists (specialties & insurances stay in constants; city comes from DB) ─── */
 const labels = (id: string) =>
@@ -83,8 +83,9 @@ export default function DoctorForm({ action, initialData = {}, title, cityLabels
     },
   });
 
-  const { control, handleSubmit, setValue, watch, setError, formState: { isSubmitting, errors } } = form;
-  const photo = watch("photo");
+  const { control, handleSubmit, setValue, setError, formState: { isSubmitting, errors } } = form;
+  // 🧲 useWatch keeps reactive field reads compatible with React Compiler.
+  const photo = useWatch({ control, name: "photo" });
 
   // 🚨 Map RHF's nested schedule errors → a flat per-row date-message array for the picker.
   //    (zod attaches duplicate-date issues at schedule.<i>.date) 🧠

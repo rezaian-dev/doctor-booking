@@ -71,7 +71,7 @@ export async function setUserRoleAction(id: string, role: string): Promise<Admin
   const parsed = userRoleSchema.safeParse({ role });
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "نقش نامعتبر است" };
   await connectDB();
-  const user = await User.findByIdAndUpdate(id, { $set: { role: parsed.data.role } }, { new: true });
+  const user = await User.findByIdAndUpdate(id, { $set: { role: parsed.data.role } }, { returnDocument: "after" });
   if (!user) return { ok: false, error: "کاربر یافت نشد" };
   revalidatePath("/admin/users");
   return { ok: true };
@@ -97,7 +97,7 @@ export async function moderateReviewAction(
   await connectDB();
 
   if (action === "delete") {
-    const doc = await Doctor.findByIdAndUpdate(doctorId, { $pull: { reviews: { _id: reviewId } } }, { new: true }).lean();
+    const doc = await Doctor.findByIdAndUpdate(doctorId, { $pull: { reviews: { _id: reviewId } } }, { returnDocument: "after" }).lean();
     if (!doc) return { ok: false, error: "دکتر یافت نشد" };
   } else {
     const parsed = reviewStatusSchema.safeParse({ status: action === "approve" ? "approved" : "rejected" });
@@ -105,7 +105,7 @@ export async function moderateReviewAction(
     const doc = await Doctor.findOneAndUpdate(
       { _id: doctorId, "reviews._id": reviewId },
       { $set: { "reviews.$.status": parsed.data.status } },
-      { new: true },
+      { returnDocument: "after" },
     ).lean();
     if (!doc) return { ok: false, error: "دکتر یا نظر مورد نظر یافت نشد" };
   }

@@ -45,7 +45,7 @@ export async function submitReview(doctorId: string, data: unknown): Promise<voi
           },
         },
       },
-      { new: true, runValidators: true },
+      { returnDocument: "after", runValidators: true },
     );
   } catch {
     // 🚫 Never surface raw Mongoose/validation messages to the user

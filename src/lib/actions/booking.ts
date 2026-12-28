@@ -71,7 +71,7 @@ export async function bookAppointment(input: BookingInput): Promise<BookingResul
   const claimed = await Doctor.findOneAndUpdate(
     { _id: doctorId, schedule: { $elemMatch: { date, times: time } } },
     { $pull: { "schedule.$.times": time } },
-    { new: true },
+    { returnDocument: "after" },
   );
 
   if (!claimed) {

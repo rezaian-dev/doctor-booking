@@ -32,7 +32,7 @@ export async function replyToContactMessage(
       repliedAt: new Date(),
       adminReply: replyText,
     },
-    { new: true }
+    { returnDocument: "after" }
   );
 
   if (!updated) return { error: 'پیام یافت نشد' };

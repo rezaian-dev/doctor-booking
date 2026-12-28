@@ -277,23 +277,23 @@
 }
 .animate-otp-shake { animation: otp-shake 360ms cubic-bezier(0.36, 0.07, 0.19, 0.97); }
 .animate-otp-fade { animation: otp-fade 200ms ease-out; }
-/* 💫 حلقه pulse اطراف آیکون قفل OTP */
+/* Pulse ring around the OTP lock icon */
 @keyframes otp-pulse {
   0%   { opacity: 0.7; transform: scale(0.96); }
   70%  { opacity: 0;   transform: scale(1.12); }
   100% { opacity: 0;   transform: scale(1.12); }
 }
 
-/* 🎯 pop هنگام پر شدن اسلات */
+/* Pop animation when a slot fills */
 @keyframes otp-slot-pop {
   0%   { transform: scale(1); }
   40%  { transform: scale(1.08); }
   100% { transform: scale(1); }
 }
-/* 🎯 کلاس قابل‌استفاده برای pop رقم تازه‌واردشده (با کمی کشش spring) */
+/* Reusable pop animation for a newly entered digit (slight spring overshoot) */
 .animate-otp-slot-pop { animation: otp-slot-pop 240ms cubic-bezier(0.34, 1.56, 0.64, 1); }
 
-/* ✨ چشمک کرسر فعال (قبلاً keyframe نداشت و کرسر بی‌حرکت بود) */
+/* Blinking active caret (previously had no keyframe, so the caret was static) */
 @keyframes caret-blink {
   0%, 70%, 100% { opacity: 1; }
   20%, 50%      { opacity: 0; }

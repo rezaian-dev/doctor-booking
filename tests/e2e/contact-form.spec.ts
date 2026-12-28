@@ -1,13 +1,13 @@
 // 📁 tests/e2e/contact-form.spec.ts
 // 📬 Contact form — client validation (Persian errors) + happy-path submit.
 //    Selectors are grounded in the real component (#fullName / #phone / #message,
-//    a Radix Select for requestType, and the "ارسال پیام" submit button). ✨
+//    a Radix Select for requestType, and the submit button). Selectors are grounded in the real component.
 //
 // ⚠️ Requires the live stack. Run with: --project=e2e
 
 import { test, expect } from "@playwright/test";
 
-// 🎯 The contact submit button — exact name avoids matching the footer's "ثبت ایمیل"
+// Contact submit button; the exact name avoids matching the footer's email button
 const submitBtn = (page: import("@playwright/test").Page) =>
   page.getByRole("button", { name: "ارسال پیام" });
 
@@ -25,7 +25,7 @@ test.describe("Contact form", () => {
   test("rejects a non-Persian name", async ({ page }) => {
     await page.locator("#fullName").fill("John");
     await submitBtn(page).click();
-    // 🇮🇷 Schema message: "لطفاً فقط از حروف فارسی استفاده کنید"
+    // Schema message: only Persian letters are allowed
     await expect(page.getByText(/فارسی/).first()).toBeVisible();
   });
 
@@ -40,7 +40,7 @@ test.describe("Contact form", () => {
     await page.getByRole("option", { name: "پشتیبانی" }).click();
 
     await submitBtn(page).click();
-    // ✅ Success panel renders "پیام شما ارسال شد"
+    // Success panel shows the confirmation message
     await expect(page.getByText(/پیام شما ارسال شد|ارسال شد/).first()).toBeVisible({ timeout: 10_000 });
   });
 });

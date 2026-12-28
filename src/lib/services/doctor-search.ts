@@ -9,11 +9,11 @@ import { getCityLabelMap } from "@/lib/services/cities";
 
 const PAGE_SIZE = 5;
 
-// 🌙 "عصر و شب" = slots from 16:00 onward. Times are zero-padded "HH:MM" → lexicographic
+// "Evening" = slots from 16:00 onward. Times are zero-padded "HH:MM", so string comparison is chronological
 //    compare equals chronological, so a plain string >= works. Tune here if the cutoff changes. ⏰
 const EVENING_FROM = "16:00";
 
-// 🗓️ Weekly holiday(s) by JS getDay(): 5 = Friday (جمعه). Add 4 (پنج‌شنبه) here to include Thursdays.
+// Weekly holidays by JS getDay(): 5 = Friday. Add 4 here to include Thursdays.
 const HOLIDAY_DOW = [5];
 
 // 🗓️ Jalali weekday can't be computed inside MongoDB, so enumerate the upcoming holiday date-strings

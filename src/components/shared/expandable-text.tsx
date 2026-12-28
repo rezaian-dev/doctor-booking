@@ -13,9 +13,9 @@ interface Props {
   lineHeightPx?: number;  // 📏 line-height used to detect overflow (default 20 = leading-5)
 }
 
-// 📖 Clamp long text to N lines with a «مشاهده بیشتر / کمتر» toggle + rotating arrow — the same
-//    affordance as the «درباره دکتر» (BioSection) so the whole profile feels consistent. The
-//    toggle only appears when the text actually overflows the clamp → no pointless buttons. ✨
+// Clamp long text to N lines with a "show more / less" toggle and a rotating arrow, the same
+//    affordance as the doctor bio section, so the whole profile feels consistent. The
+//    toggle only appears when the text actually overflows the clamp, so no pointless buttons.
 export default function ExpandableText({ text, clampLines = 3, className, lineHeightPx = 20 }: Props) {
   const ref = useRef<HTMLParagraphElement>(null);
   const [isClamped, setIsClamped] = useState(false);

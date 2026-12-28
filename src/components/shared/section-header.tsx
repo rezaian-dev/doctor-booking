@@ -10,7 +10,7 @@ interface SectionHeaderProps {
   className?: string;
 }
 
-// 🏷️ Shared "Title + مشاهده همه" header for home carousels & FAQ. Kept dependency-light
+// Shared "title + view all" header for home carousels and FAQ. Kept dependency-light
 //    so lazy fallbacks can import it without pulling a heavy chunk. 🧠
 export function SectionHeader({ title, viewAllHref, viewAllLabel = "مشاهده همه", className = "mb-5" }: SectionHeaderProps) {
   return (

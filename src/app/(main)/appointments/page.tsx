@@ -84,7 +84,7 @@ async function AppointmentsList({ searchParams }: PageProps) {
               appointmentStatus: appt.status,
               appointmentId:     appt._id,
               trackingCode:      appt.trackingCode,
-              // 🧑‍⚕️ Surface who the visit is for → drives the "برای دیگری" badge
+              // Show who the visit is for; drives the "for someone else" badge
               patientName:       appt.patientName,
               bookedForSelf:     appt.bookedForSelf,
             }}

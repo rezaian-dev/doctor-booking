@@ -15,9 +15,9 @@ export const QUICK_LINKS = [
 //    dropped (footer only renders icons that point somewhere). Set NEXT_PUBLIC_SOCIAL_WHATSAPP,
 //    _INSTAGRAM, _TELEGRAM, _LINKEDIN in your environment. ✨
 const SOCIAL_DEFS: readonly { href: string | undefined; icon: LucideIcon; label: string }[] = [
-  { href: process.env.NEXT_PUBLIC_SOCIAL_WHATSAPP, icon: MessageCircle, label: "واتساپ" }, // 💬 distinct from Telegram's Send icon
+  { href: process.env.NEXT_PUBLIC_SOCIAL_WHATSAPP, icon: MessageCircle, label: "واتساپ" }, // Distinct from Telegram's send icon
   { href: process.env.NEXT_PUBLIC_SOCIAL_INSTAGRAM, icon: Instagram, label: "اینستاگرام" },
-  { href: process.env.NEXT_PUBLIC_SOCIAL_TELEGRAM, icon: Send, label: "تلگرام" }, // ✈️ paper-plane = Telegram only
+  { href: process.env.NEXT_PUBLIC_SOCIAL_TELEGRAM, icon: Send, label: "تلگرام" }, // Paper-plane icon is used for Telegram only
   { href: process.env.NEXT_PUBLIC_SOCIAL_LINKEDIN, icon: Linkedin, label: "لینکدین" },
 ];
 

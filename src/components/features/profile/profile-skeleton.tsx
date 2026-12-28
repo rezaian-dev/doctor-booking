@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
 // 🎯 Control heights in form order: 6 text inputs (h-9) → gender select + datepicker (h-10)
 const INPUT_H = ['h-9', 'h-9', 'h-9', 'h-9', 'h-9', 'h-9', 'h-10', 'h-10'] as const;
-// 🏷️ Label widths loosely mirror the real Persian labels (نام … تاریخ تولد) for a natural look
+// Label widths loosely mirror the real field labels for a natural look
 const LABEL_W = ['w-12', 'w-24', 'w-16', 'w-24', 'w-16', 'w-12', 'w-16', 'w-20'] as const;
 
 const ProfileSkeleton = () => (
@@ -15,7 +15,7 @@ const ProfileSkeleton = () => (
     {/* 🧭 Header — same px-6 / pt-8 rhythm as <ProfileHeader> (title right, action left) */}
     <CardHeader className="space-y-4">
       <div className="flex flex-col pt-8 sm:flex-row justify-between items-start sm:items-center gap-3">
-        <Skeleton className="h-5 w-36" /> {/* 📌 "پروفایل کاربری" title (text-xl) */}
+        <Skeleton className="h-5 w-36" /> {/* Page title (text-xl) */}
         <Skeleton className="h-10 w-28 rounded-md" /> {/* ✏️ edit button (h-10 default) */}
       </div>
     </CardHeader>

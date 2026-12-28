@@ -81,7 +81,7 @@ const DoctorReview = ({ doctorData, onSubmitReview, isLoggedIn, alreadyReviewed 
       try {
         await (onSubmitReview?.(data) ?? new Promise(r => setTimeout(r, 1500)));
         // ✅ Submitted → confirm + go back to the doctor profile (its own skeleton covers the load). 🔙
-        setRedirecting(true); // 🔁 button reads «در حال انتقال…», never a stuck «در حال ارسال»
+        setRedirecting(true); // Button reads "redirecting…", never a stuck "sending…"
         toast.success('نظر شما ثبت شد و پس از بررسی نمایش داده می‌شود.');
         router.push(backHref);
       } catch (err) {

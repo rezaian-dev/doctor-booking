@@ -1,10 +1,10 @@
-// 🩺 Prefix a doctor's name with the honorific "دکتر" — single source of truth so
-//    every patient-facing surface (cards, profile, bio) stays consistent. ✨
+// Prefix a doctor's name with the honorific "Dr". Single source of truth so
+//    every patient-facing surface (cards, profile, bio) stays consistent.
 
-// 🔍 Already titled? Matches both Persian (ک U+06A9) & Arabic (ك U+0643) kaf → no double "دکتر دکتر".
+// Already titled? Matches both Persian kaf (U+06A9) and Arabic kaf (U+0643), so no double title.
 const HAS_DR_PREFIX = /^د[کك]تر\s/;
 
-/** 🏷️ Returns the name prefixed with "دکتر" — empty-safe, idempotent. */
+/** Returns the name prefixed with the honorific. Empty-safe and idempotent. */
 export function formatDoctorName(name?: string | null): string {
   const trimmed = (name ?? "").trim();
   if (!trimmed) return "";                                   // 🛟 nothing to title

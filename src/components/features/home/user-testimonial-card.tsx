@@ -14,11 +14,11 @@ interface UserTestimonialCardProps {
   doctorName?:          string;
   doctorLink?:          string;
   showDoctorReference?: boolean;
-  expandable?:          boolean; // 📖 full review with «مشاهده بیشتر» toggle (reviews list) vs. fixed teaser (home grid)
+  expandable?:          boolean; // Full review with a "show more" toggle (reviews list) vs. a fixed teaser (home grid)
   className?:           string;
 }
 
-// ✅ Real avatar only when a non-empty src is provided; otherwise we render an آدمک placeholder
+// Real avatar only when a non-empty src is provided; otherwise render a generic placeholder
 function hasRealAvatar(src: string | undefined | null): boolean {
   return !!src && src.trim() !== '';
 }
@@ -55,7 +55,7 @@ const UserTestimonialCard: React.FC<UserTestimonialCardProps> = ({
                 loading="lazy"
               />
             ) : (
-              // 🧍 آدمک placeholder — clean generic person icon, no missing-image flicker
+              // Generic person placeholder: no missing-image flicker
               <UserRound className="w-4 h-4 text-neutral-400" aria-hidden />
             )}
           </div>
@@ -74,7 +74,7 @@ const UserTestimonialCard: React.FC<UserTestimonialCardProps> = ({
         <time className="shrink-0 whitespace-nowrap text-neutral-600 text-xs py-1 tabular-nums">({date})</time>
       </div>
 
-      {/* 💬 Comment — reviews list shows the full text with a «مشاهده بیشتر» toggle; the home
+      {/* Comment: the reviews list shows the full text with a "show more" toggle; the home
            grid keeps a fixed-height teaser so cards stay aligned. */}
       {expandable ? (
         <ExpandableText text={comment} clampLines={3} className="text-neutral-900 text-[13px] leading-5" />

@@ -3,8 +3,8 @@ import { Sparkles, UserRound } from 'lucide-react';
 import Image from 'next/image';
 import { formatDoctorName } from '@/lib/utils/doctor-name';
 
-// 🩺 Review-form banner — refined gradient header with soft glow, an intro line, a specialty
-//    pill, and a clean آدمک fallback when the doctor has no photo. ✨
+// Review-form banner: gradient header with soft glow, an intro line, a specialty
+//    pill, and a generic fallback avatar when the doctor has no photo.
 const DoctorHeader = ({ data }: { data: DoctorData }) => {
   const hasImage = !!data.image && data.image.trim() !== '' && !data.image.includes('no-image');
 

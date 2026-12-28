@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     locale: "fa_IR",
     type: "website",
     url: BASE_URL,
-    images: [{ url: "/og-cover.png", width: 1200, height: 630, alt: "دکتر رزرو | نوبت‌دهی آنلاین پزشک" }], // 🖼️ branded share card
+    images: [{ url: "/og-cover.png", width: 1200, height: 630, alt: "دکتر رزرو | نوبت‌دهی آنلاین پزشک" }], // Branded Open Graph share card
   },
 };
 

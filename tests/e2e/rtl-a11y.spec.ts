@@ -25,8 +25,8 @@ for (const path of PAGES) {
     });
 
     test("has exactly one <h1> landmark", async ({ page }) => {
-      // ⚠️ KNOWN FINDING — /doctors is skipped on purpose:
-      //    1) The page has no proper page-level heading (the "پزشکان متخصص" string is
+      // Known finding: /doctors is skipped on purpose.
+      //    1) The page has no proper page-level heading (its title string is
       //       only used for <title>/metadata, never rendered as <h1>/<h2>).
       //    2) Doctor card names are rendered as <h1> in profile-card.tsx (~line 114),
       //       so the count is unstable (0 with an empty DB, N with N doctors).

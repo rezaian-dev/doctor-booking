@@ -29,7 +29,7 @@ test.describe("PASSWORD — ≥8 chars, ≥1 letter + ≥1 digit", () => {
   test("accepts strong passwords (latin or persian letters)", () => {
     expect(REGEX.PASSWORD.test("pass1234")).toBe(true);
     expect(REGEX.PASSWORD.test("Aa1!aaaa")).toBe(true);
-    expect(REGEX.PASSWORD.test("رمز12345")).toBe(true); // 🇮🇷 \p{L} covers Persian
+    expect(REGEX.PASSWORD.test("رمز12345")).toBe(true); // \p{L} covers Persian letters
   });
   test("rejects weak passwords", () => {
     expect(REGEX.PASSWORD.test("short1")).toBe(false); // 🔴 < 8
@@ -120,12 +120,12 @@ test.describe("INSTAGRAM handle", () => {
 test.describe("isValidPersianName — ≥2 real chars after stripping ZWNJ", () => {
   test("accepts Persian names including ZWNJ-joined ones", () => {
     expect(isValidPersianName("علی")).toBe(true);
-    expect(isValidPersianName("محمد رضا")).toBe(true); // internal space ok
-    expect(isValidPersianName("می‌لاد")).toBe(true); // ZWNJ inside
+    expect(isValidPersianName("محمد رضا")).toBe(true); // Internal space is allowed
+    expect(isValidPersianName("می‌لاد")).toBe(true); // Zero-width non-joiner inside the name is allowed
   });
   test("rejects latin, digits, and too-short input", () => {
     expect(isValidPersianName("Ali")).toBe(false); // 🔴 latin
-    expect(isValidPersianName("ا")).toBe(false); // 🔴 1 real char
+    expect(isValidPersianName("ا")).toBe(false); // A single letter is rejected
     expect(isValidPersianName("a1")).toBe(false); // 🔴 not persian
     expect(isValidPersianName("  ")).toBe(false); // 🔴 whitespace only
   });

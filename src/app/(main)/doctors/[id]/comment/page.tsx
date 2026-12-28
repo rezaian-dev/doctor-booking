@@ -9,7 +9,7 @@ import { submitReview } from '@/lib/actions/review-submit';
 type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: "ثبت نظر" }; // 🏷️ root template appends " | دکتر رزرو" once
+  return { title: "ثبت نظر" }; // Root template appends the brand once
 }
 
 export default async function CommentPage({ params }: Props) {

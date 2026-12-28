@@ -7,7 +7,7 @@ import Reviews from '@/components/shared/reviews';
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "رزرو نوبت", // 🏷️ brand added once by the root "%s | دکتر رزرو" template
+  title: "رزرو نوبت", // Brand is added once by the root title template
   description: "رزرو آنلاین نوبت پزشک.",
   robots: { index: false, follow: false },
   openGraph: {
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     description: "رزرو آنلاین نوبت پزشک.",
     locale: "fa_IR",
     type: "website",
-    images: [{ url: "/og-cover.png", width: 1200, height: 630, alt: "دکتر رزرو" }], // 🖼️ branded share card
+    images: [{ url: "/og-cover.png", width: 1200, height: 630, alt: "دکتر رزرو" }], // Branded Open Graph share card
   },
 };
 

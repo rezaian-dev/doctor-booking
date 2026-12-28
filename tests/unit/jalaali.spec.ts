@@ -63,9 +63,9 @@ test.describe("isPastJalaliDate — lexicographic comparison vs today", () => {
 
 test.describe("toFarsiTime — minutes padded, hours intentionally NOT padded", () => {
   test("strips the hour's leading zero (parseInt) but pads the minute to 2 digits", () => {
-    // 🧠 Contract: hour is parseInt'd so "09" → "۹"; minute is always zero-padded.
+    // Contract: the hour is parsed so "09" becomes "۹"; the minute is always zero-padded.
     expect(toFarsiTime("09:30")).toBe("۹:۳۰");
-    expect(toFarsiTime("12:0")).toBe("۱۲:۰۰"); // 🔢 lone minute padded
+    expect(toFarsiTime("12:0")).toBe("۱۲:۰۰"); // Single-digit minute is padded
     expect(toFarsiTime("8:5")).toBe("۸:۰۵");
   });
 });

@@ -43,7 +43,7 @@ test.describe("countActiveFilters — chip counter (search excluded)", () => {
 test.describe("formatSlot — '13 اسفند · ساعت 11:0' style label", () => {
   test("maps month index to the right Jalali month name", () => {
     const out = formatSlot("1404-12-13", "11:00");
-    // 🗓️ month 12 → اسفند (the 12th entry of JALALI_MONTHS); ! is safe on a 12-tuple
+    // Month 12 is the 12th entry of JALALI_MONTHS; the non-null assertion is safe on a 12-tuple
     expect(out).toContain(JALALI_MONTHS[11]!);
     expect(out).toContain("ساعت");
   });

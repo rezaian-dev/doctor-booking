@@ -1,7 +1,7 @@
 // 📁 tests/e2e/doctors-listing.spec.ts
 // 🩺 The doctors listing is the product's heart: search, filters, deep-links.
 //    Selectors are grounded in the real UI (the doctor-name search has the exact
-//    placeholder "جستجوی نام پزشک"; the city field is a separate combobox). 🔎
+//    placeholder for doctor name; the city field is a separate combobox).
 //
 // 🧠 Architecture note: the free-text search is *draft* state (setPatch) and is NOT
 //    written to the URL until filters are applied — so we don't assert an instant
@@ -11,7 +11,7 @@
 
 import { test, expect } from "@playwright/test";
 
-// 🎯 Exact placeholder → avoids colliding with the city combobox ("جستجو و انتخاب شهر…")
+// Exact placeholder avoids colliding with the city combobox
 const searchInput = (page: import("@playwright/test").Page) =>
   page.getByPlaceholder("جستجوی نام پزشک").first();
 

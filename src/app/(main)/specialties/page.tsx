@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     description: 'تمام تخصص‌های پزشکی در یک نگاه؛ روی هر تخصص بزنید تا پزشکان مرتبط را ببینید.',
     locale: 'fa_IR',
     type: 'website',
-    images: [{ url: '/og-cover.png', width: 1200, height: 630, alt: 'دکتر رزرو' }], // 🖼️ branded share card
+    images: [{ url: '/og-cover.png', width: 1200, height: 630, alt: 'دکتر رزرو' }], // Branded Open Graph share card
   },
 };
 

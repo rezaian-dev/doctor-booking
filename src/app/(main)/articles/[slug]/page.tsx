@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   // 🛟 Fallback metadata when the article can't be loaded
   if (!article) {
     return {
-      title: "مقاله", // 🏷️ template adds the brand once
+      title: "مقاله", // Root title template adds the brand once
       description: "مطالب علمی و کاربردی در حوزه سلامت از دکتر رزرو",
       alternates: { canonical: `/articles/${slug}` },
     };
@@ -52,7 +52,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const description = (article.excerpt?.trim() || article.title).slice(0, 160);
 
   return {
-    title: article.title, // 🏷️ bare title → root template appends " | دکتر رزرو" exactly once
+    title: article.title, // Bare title; the root template appends the brand exactly once
     description,
     alternates: { canonical: `/articles/${slug}` },
     openGraph: {

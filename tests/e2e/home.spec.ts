@@ -26,7 +26,7 @@ test.describe("Homepage", () => {
 
   test("links through to the doctors listing", async ({ page }) => {
     await page.goto("/");
-    // 🔗 "محبوب‌ترین پزشکان" section has a view-all link to /doctors
+    // The top-doctors section has a view-all link to /doctors
     const viewAll = page.getByRole("link", { name: /پزشکان|مشاهده/ }).first();
     await viewAll.click();
     await expect(page).toHaveURL(/\/doctors/);

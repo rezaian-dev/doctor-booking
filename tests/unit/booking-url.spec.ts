@@ -35,11 +35,18 @@ test.describe("buildConfirmUrl", () => {
 
 test.describe("buildPaymentUrl", () => {
   test("targets /booking/payment and adds patientName", () => {
-    const url = buildPaymentUrl({ ...confirm, patientName: "علی رضایی" });
+    const url = buildPaymentUrl({
+      ...confirm,
+      patientName: "علی رضایی",
+      patientPhone: "09120000000",
+      forSelf: "0",
+    });
     expect(url.startsWith("/booking/payment?")).toBe(true);
 
     const qs = new URLSearchParams(url.split("?")[1]);
     expect(qs.get("patientName")).toBe("علی رضایی");
+    expect(qs.get("patientPhone")).toBe("09120000000");
+    expect(qs.get("forSelf")).toBe("0");
     expect(qs.get("doctorId")).toBe(confirm.doctorId);
   });
 });

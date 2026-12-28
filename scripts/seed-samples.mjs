@@ -99,10 +99,10 @@ try {
     let upserted = 0;
     for (const d of docs) {
       const now = new Date();
-      const { createdAt, updatedAt, ...rest } = d; // none set; keep shape explicit
+      // Seed documents carry no timestamps; $setOnInsert below sets them once.
       const res = await col.updateOne(
         { [key]: d[key] },
-        { $setOnInsert: { ...rest, createdAt: now, updatedAt: now } },
+        { $setOnInsert: { ...d, createdAt: now, updatedAt: now } },
         { upsert: true }
       );
       if (res.upsertedCount) upserted++;

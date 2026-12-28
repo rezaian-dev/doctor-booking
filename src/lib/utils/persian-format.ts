@@ -12,12 +12,12 @@ export function toFaDigits(input: string | number): string {
   return String(input).replace(/[0-9]/g, (d) => FA_DIGITS[Number(d)]!);
 }
 
-/** 🔢 Inverse: Persian (۰-۹) & Arabic-Indic (٠-٩) digits → ASCII 0-9.
- *  Critical for OTP/phone input: users on a Persian keyboard type ۱۲۳۴۵,
- *  which must hash identically to the SMS-sent ASCII code. 🧠 */
+/** Inverse: Persian and Arabic-Indic digits to ASCII 0-9.
+ *  Critical for OTP and phone input: users on a Persian keyboard type digits
+ *  that must match the ASCII code sent by SMS. */
 export function toEnDigits(input: string): string {
   return input
-    .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06f0)) // 🇮🇷 Persian
+    .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06f0)) // Persian digits
     .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660)); // 🌐 Arabic-Indic
 }
 

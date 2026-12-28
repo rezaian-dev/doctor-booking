@@ -47,24 +47,3 @@ test.describe("GET /api/doctors — public listing", () => {
     expect(body.doctors).toEqual([]);
   });
 });
-
-test.describe("Anonymous access is not privileged", () => {
-  // 🔒 /api/profile is a hard-protected route → must reject (non-200) without a session.
-  test("GET /api/profile is rejected without auth", async ({ request }) => {
-    const res = await request.get("/api/profile", { maxRedirects: 0 });
-    expect(res.status()).not.toBe(200);
-  });
-
-  // 🧠 /api/auth/me and /api/user/me are *session probes*: by design they answer
-  //    200 with `{ user: null }` when logged out (so the header can fetch per-visitor
-  //    without 401 noise). The real security contract is "no session leaks" — assert
-  //    that, not the status code.
-  for (const path of ["/api/auth/me", "/api/user/me"]) {
-    test(`GET ${path} returns a null user when anonymous`, async ({ request }) => {
-      const res = await request.get(path);
-      expect(res.status()).toBe(200);
-      const body = await res.json();
-      expect(body.user).toBeNull(); // 🚫 no authenticated identity exposed
-    });
-  }
-});

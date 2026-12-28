@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 import { getAdminArticles } from "@/lib/services/admin-articles";
 import Pagination from "@/components/shared/pagination";
 import EntityActions from "@/components/admin/shared/entity-actions";
+import { deleteArticleAction } from "@/lib/actions/admin";
 import ArticlesFilter from "@/components/admin/articles/articles-filter";
 import TagList from "@/components/admin/articles/tag-list";
 import { Badge } from "@/components/ui/badge";
@@ -81,7 +82,7 @@ export default async function ArticlesPage({ searchParams }: PageProps) {
                     <p className="mt-0.5 text-xs text-neutral-400">{a.createdAt}</p>
                     <TagList tags={a.tags} />
                   </div>
-                  <EntityActions entityLabel="مقاله" editHref={`/admin/articles/${a._id}/edit`} deleteUrl={`/api/admin/articles/${a._id}`} />
+                  <EntityActions entityLabel="مقاله" editHref={`/admin/articles/${a._id}/edit`} entityId={a._id} onDelete={deleteArticleAction} />
                 </div>
               );
             })}
@@ -114,7 +115,7 @@ export default async function ArticlesPage({ searchParams }: PageProps) {
                       </TableCell>
                       <TableCell className="px-3 py-2"><Badge variant={s.variant}>{s.label}</Badge></TableCell>
                       <TableCell className="whitespace-nowrap px-3 py-2 text-xs text-neutral-500">{a.createdAt}</TableCell>
-                      <TableCell className="px-3 py-2"><EntityActions entityLabel="مقاله" editHref={`/admin/articles/${a._id}/edit`} deleteUrl={`/api/admin/articles/${a._id}`} /></TableCell>
+                      <TableCell className="px-3 py-2"><EntityActions entityLabel="مقاله" editHref={`/admin/articles/${a._id}/edit`} entityId={a._id} onDelete={deleteArticleAction} /></TableCell>
                     </TableRow>
                   );
                 })}

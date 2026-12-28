@@ -1,11 +1,12 @@
 'use client';
 
-import { SESSION_SUMMARY_KEY } from "@/lib/auth/session-hint";
+import { invalidateActionCache } from "@/lib/client/action-cache";
+import { uploadAvatar as uploadAvatarAction, deleteAvatar as deleteAvatarAction, updateProfile } from "@/lib/actions/profile";
+import { invalidateSessionSummary } from "@/hooks/use-session-summary";
 import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
-import { mutate } from 'swr';
 import { useRouter } from 'next/navigation';
 import { profileSchema } from '@/lib/validations/profile';
 import { UserProfile } from '@/types/patient';
@@ -19,11 +20,6 @@ interface AvatarState {
 // 🚪 Thrown after a 401 so callers can bail out without re-toasting
 const UNAUTHORIZED = 'Unauthorized';
 
-// 📥 Extract `{ error }` from a failed response, falling back to a default message
-async function readError(res: Response, fallback: string): Promise<string> {
-  const data = await res.json().catch(() => null);
-  return data?.error || fallback;
-}
 
 export function useProfileForm(initialProfile: UserProfile) {
   const router = useRouter();
@@ -55,26 +51,24 @@ export function useProfileForm(initialProfile: UserProfile) {
     setIsEdit(false);
   };
 
+  // 🖼️ Server Actions (no /api/profile fetch)
   const uploadAvatar = async (file: File): Promise<string> => {
     const body = new FormData();
     body.append('avatar', file);
-    const res = await fetch('/api/profile/upload-avatar', {
-      method: 'POST',
-      credentials: 'include',
-      body,
-    });
-    if (res.status === 401) { sessionExpired(); throw new Error(UNAUTHORIZED); }
-    if (!res.ok) throw new Error(await readError(res, 'آپلود ناموفق'));
-    return (await res.json()).avatar;
+    const res = await uploadAvatarAction(body);
+    if (!res.ok) {
+      if (res.code === 'UNAUTHORIZED') { sessionExpired(); throw new Error(UNAUTHORIZED); }
+      throw new Error(res.error);
+    }
+    return res.avatar;
   };
 
   const deleteAvatar = async (): Promise<void> => {
-    const res = await fetch('/api/profile/upload-avatar', {
-      method: 'DELETE',
-      credentials: 'include',
-    });
-    if (res.status === 401) { sessionExpired(); throw new Error(UNAUTHORIZED); }
-    if (!res.ok) throw new Error(await readError(res, 'حذف ناموفق'));
+    const res = await deleteAvatarAction();
+    if (!res.ok) {
+      if (res.code === 'UNAUTHORIZED') { sessionExpired(); throw new Error(UNAUTHORIZED); }
+      throw new Error(res.error);
+    }
   };
 
   // 🖼️ Resolve the avatar (delete / upload / keep) before saving the profile
@@ -96,28 +90,22 @@ export function useProfileForm(initialProfile: UserProfile) {
           toast.error(msg);
         }
 
-        const res = await fetch('/api/profile', {
-          method: 'PATCH',
-          credentials: 'include',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(data),
-        });
+        const result = await updateProfile(data);
 
-        if (res.status === 401) { sessionExpired(); return; }
-        if (res.status === 409) {
-          const { field, error } = await res.json();
+        if (!result.ok) {
+          if (result.code === 'UNAUTHORIZED') { sessionExpired(); return; }
           const conflict =
-            field === 'phone' ? 'این شمارهٔ موبایل قبلاً ثبت شده است.'
-            : field === 'email' ? 'این ایمیل قبلاً ثبت شده است.'
-            : error || 'خطایی رخ داده است.';
+            result.field === 'phone' ? 'این شمارهٔ موبایل قبلاً ثبت شده است.'
+            : result.field === 'email' ? 'این ایمیل قبلاً ثبت شده است.'
+            : result.error || 'خطایی رخ داده است.';
           toast.error(conflict);
           return;
         }
-        if (!res.ok) throw new Error(await readError(res, 'خطا در به‌روزرسانی'));
 
         // 🔄 Revalidate the profile page AND the header payload (the session summary) so the
         //    avatar + name in the header update live — no manual refresh. ✨
-        await Promise.all([mutate('/api/profile'), mutate(SESSION_SUMMARY_KEY)]);
+        invalidateActionCache('profile');
+        invalidateSessionSummary();
         router.refresh(); // ✅ Re-sync server components with the new data
 
         toast.success('پروفایل به‌روزرسانی شد');

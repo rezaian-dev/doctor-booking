@@ -8,8 +8,8 @@ import { useState, type RefObject } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
-import { mutate } from 'swr'; // 🔄 invalidate the shared the session summary cache on logout
-import { clearSessionHintClient, notifyAuthChange, SESSION_SUMMARY_KEY } from '@/lib/auth/session-hint'; // 🪪 drop hint + flip header live
+import { clearSessionHintClient, notifyAuthChange } from '@/lib/auth/session-hint';
+import { invalidateSessionSummary } from '@/hooks/use-session-summary'; // 🪪 drop hint + flip header live
 import {
   Sheet, SheetClose, SheetContent,
   SheetDescription, SheetTitle,
@@ -56,7 +56,7 @@ export default function MobileMenuDrawer({ navItems, user, unreadCount = 0, open
       clearSessionHintClient();
       // 🔄 CLEAR the shared profile cache (not { user: null }) → a cached null would be read as a
       //    guest button on the next login. undefined = "unknown" → next login shows skeleton→avatar. ✨
-      await mutate(SESSION_SUMMARY_KEY, undefined, { revalidate: false });
+      invalidateSessionSummary(); // 🔄 drop the cached session so the next login starts clean
       // 📣 Notify every mounted header to re-read the cleared hint live.
       notifyAuthChange();
       onOpenChange(false);

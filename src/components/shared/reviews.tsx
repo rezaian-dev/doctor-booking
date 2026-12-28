@@ -2,18 +2,14 @@
 //    server & browser must format fa-IR dates identically to avoid hydration drift
 "use client";
 
-import { SESSION_SUMMARY_KEY } from "@/lib/auth/session-hint";
-import { getSessionSummary } from "@/lib/actions/session";
 import { useState } from "react";
-import useSWR from "swr";
+import { useSessionSummary } from "@/hooks/use-session-summary";
 import { ThumbsUp, MessageSquarePlus, ChevronDown, Star, CheckCircle2 } from "lucide-react";
 
 import { Button, ButtonLink } from "@/components/ui/button";
 import UserTestimonialCard from "@/components/features/home/user-testimonial-card";
 import { Review } from "@/lib/services/doctors";
 
-// 👤 Minimal current-user shape; used only to match against review.userId client-side
-const meFetcher = (): Promise<{ user: { id?: string } | null }> => getSessionSummary();
 
 interface ReviewsProps {
   reviews?:     Review[];
@@ -29,7 +25,8 @@ export default function Reviews({ reviews = [], doctorId = "", avgRating = 0, re
   // 🔒 Resolve "already reviewed?" client-side so the doctor page reads no server cookie
   //    (stays static → no flash). Reviews carry userId; we just need the current user's id.
   //    undefined until the session summary settles → the CTA reserves space (no swap/flash). ✨
-  const { data: me } = useSWR(SESSION_SUMMARY_KEY, meFetcher, { revalidateOnFocus: false });
+  const session = useSessionSummary();
+  const me = session.data;
   const hasReviewed =
     hasReviewedProp ??
     (me === undefined ? undefined : !!me.user?.id && reviews.some(r => r.userId === me.user!.id));

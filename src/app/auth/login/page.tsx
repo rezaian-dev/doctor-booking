@@ -4,10 +4,10 @@ import { FC, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { mutate } from 'swr';
 import { toast } from 'sonner';
 import { LoginPhoneInput, loginPhoneSchema, OtpInput, otpSchema } from '@/lib/validations/auth';
-import { notifyAuthChange, markSessionHintClient, SESSION_SUMMARY_KEY } from '@/lib/auth/session-hint';
+import { notifyAuthChange, markSessionHintClient } from '@/lib/auth/session-hint';
+import { invalidateActionCache } from '@/lib/client/action-cache';
 import { authClient, authErrorMessage } from '@/lib/better-auth/client';
 import { toEnDigits } from '@/lib/utils/persian-format';
 import { AuthForm } from '@/components/features/auth/auth-form';
@@ -30,8 +30,7 @@ const Page: FC = () => {
   const finishLogin = () => {
     const callbackUrl = new URLSearchParams(window.location.search).get('callbackUrl') || '/profile';
     markSessionHintClient();
-    mutate(SESSION_SUMMARY_KEY, undefined, { revalidate: true });
-    mutate('/api/profile', undefined, { revalidate: false });
+    invalidateActionCache('', { clear: true }); // 🔄 fresh session + profile for the new user
     notifyAuthChange();
     startTransition(() => {
       router.push(callbackUrl);

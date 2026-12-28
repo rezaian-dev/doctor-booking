@@ -13,10 +13,10 @@ export async function GET() {
   // 🔐 Presence of each var (booleans only — values are never exposed)
   const env = {
     MONGODB_URI: Boolean(uri),
-    ACCESS_TOKEN_SECRET: Boolean(process.env.ACCESS_TOKEN_SECRET),
-    REFRESH_TOKEN_SECRET: Boolean(process.env.REFRESH_TOKEN_SECRET),
-    UPSTASH_REDIS_REST_URL: Boolean(process.env.UPSTASH_REDIS_REST_URL),
-    UPSTASH_REDIS_REST_TOKEN: Boolean(process.env.UPSTASH_REDIS_REST_TOKEN),
+    BETTER_AUTH_SECRET: Boolean(process.env.BETTER_AUTH_SECRET),
+    BETTER_AUTH_URL: process.env.BETTER_AUTH_URL ?? null,
+    SMS_RELAY_URL: Boolean(process.env.SMS_RELAY_URL),
+    SMS_RELAY_SECRET: Boolean(process.env.SMS_RELAY_SECRET),
     NEXT_PUBLIC_BASE_URL: process.env.NEXT_PUBLIC_BASE_URL ?? null,
     NODE_ENV: process.env.NODE_ENV ?? null,
   };

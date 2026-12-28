@@ -2,6 +2,7 @@
 //    elements use shadcn/ui (ToolbarBtn wraps <Button>, CardHead wraps <Card>). ✅
 'use client';
 
+import { uploadArticleImageAction } from "@/lib/actions/admin";
 import { useActionState, useRef, useState } from 'react';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
@@ -96,9 +97,8 @@ export default function ArticleForm({ action, initialData = {}, submitLabel }: P
     try {
       const fd = new FormData();
       fd.append('cover', file);
-      const res  = await fetch('/api/articles/cover', { method: 'POST', body: fd });
-      const data = (await res.json()) as { url?: string; error?: string }; // 🧠 typed, no implicit any
-      if (!res.ok || !data.url) throw new Error(data.error ?? 'آپلود ناموفق');
+      const data = await uploadArticleImageAction(fd); // 🧠 Server Action (admin-only)
+      if (!data.ok) throw new Error(data.error);
       setCoverImage(data.url); // ✅ store public URL
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'آپلود ناموفق');
@@ -120,9 +120,8 @@ export default function ArticleForm({ action, initialData = {}, submitLabel }: P
     try {
       const fd = new FormData();
       fd.append('cover', file); // 🔁 reuse the existing /api/articles/cover uploader
-      const res  = await fetch('/api/articles/cover', { method: 'POST', body: fd });
-      const data = (await res.json()) as { url?: string; error?: string }; // 🧠 typed, no implicit any
-      if (!res.ok || !data.url) throw new Error(data.error ?? 'آپلود ناموفق');
+      const data = await uploadArticleImageAction(fd);
+      if (!data.ok) throw new Error(data.error);
       // 📥 Insert at the caret; alt falls back to the file name for a11y
       editor.chain().focus().setImage({ src: data.url, alt: file.name }).run();
     } catch (err) {

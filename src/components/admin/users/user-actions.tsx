@@ -8,6 +8,7 @@ import { Trash2, Ban, UserCheck, ShieldCheck, User, LoaderCircle } from "lucide-
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { confirmToast } from "@/lib/utils/confirm-toast";
+import { deleteUserAction, toggleUserBanAction, setUserRoleAction } from "@/lib/actions/admin";
 
 interface UserActionsProps { userId: string; currentRole: string; isBanned: boolean }
 
@@ -18,7 +19,7 @@ export default function UserActions({ userId, currentRole, isBanned }: UserActio
 
   async function doDelete() {
     setLoading("delete");
-    const res = await fetch(`/api/admin/users/${userId}`, { method: "DELETE" });
+    const res = await deleteUserAction(userId);
     if (res.ok) { toast.success("کاربر حذف شد"); router.refresh(); }
     else toast.error("خطا در حذف کاربر");
     setLoading(null);
@@ -26,7 +27,7 @@ export default function UserActions({ userId, currentRole, isBanned }: UserActio
 
   async function doBan() {
     setLoading("ban");
-    const res = await fetch(`/api/admin/users/${userId}/ban`, { method: "PATCH" });
+    const res = await toggleUserBanAction(userId);
     if (res.ok) { toast.success(isBanned ? "مسدودیت رفع شد" : "کاربر مسدود شد"); router.refresh(); }
     else toast.error("خطا در عملیات");
     setLoading(null);
@@ -34,11 +35,7 @@ export default function UserActions({ userId, currentRole, isBanned }: UserActio
 
   async function doRole(role: string) {
     setLoading("role");
-    const res = await fetch(`/api/admin/users/${userId}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ role }),
-    });
+    const res = await setUserRoleAction(userId, role);
     if (res.ok) { toast.success(`نقش به ${role === "admin" ? "ادمین" : "کاربر"} تغییر یافت`); router.refresh(); }
     else toast.error("خطا در تغییر نقش");
     setLoading(null);

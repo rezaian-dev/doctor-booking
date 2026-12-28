@@ -8,8 +8,8 @@ import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { mutate } from 'swr'; // 🔄 wipe the whole SWR cache on logout (no cross-user data leak)
 import { clearSessionHintClient, notifyAuthChange } from '@/lib/auth/session-hint'; // 🪪 drop hint + flip header live
+import { invalidateActionCache } from '@/lib/client/action-cache';
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
   DropdownMenuSeparator, DropdownMenuTrigger,
@@ -37,7 +37,8 @@ export default function UserDropdownMenu({ user, fullName, initials, unreadCount
       //    (/api/profile, /api/appointments, inbox …) is dropped so the NEXT user can never read
       //    the previous user's cached data on a soft nav. 🔑 Root cause of the /profile stale-data bug.
       //    revalidate:false → keys clear instantly; each page refetches fresh on its next mount. ✨
-      await mutate(() => true, undefined, { revalidate: false });
+      // 🧹 Clear every cached user-scoped read (session + profile + doctors) → no cross-user data leak.
+      invalidateActionCache('', { clear: true });
       // 📣 Notify every mounted header to re-read the cleared hint live → no manual refresh.
       notifyAuthChange();
       router.push('/'); // 🚀 soft nav only (refresh removed → no flash)

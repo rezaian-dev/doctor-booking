@@ -3,6 +3,7 @@
 //    subcomponents so this file stays a thin orchestrator (model + submit + composition).
 "use client";
 
+import { uploadAdminImageAction } from "@/lib/actions/admin";
 import { useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -106,13 +107,12 @@ export default function DoctorForm({ action, initialData = {}, title, cityLabels
     fd.append("file", file);
     fd.append("folder", "doctors");
     try {
-      const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
-      const json = (await res.json()) as { url?: string; error?: string };
-      if (json.url) {
+      const json = await uploadAdminImageAction(fd);
+      if (json.ok) {
         setValue("photo", json.url);
         toast.success("تصویر آپلود شد");
       } else {
-        toast.error(json.error ?? "خطا در آپلود");
+        toast.error(json.error || "خطا در آپلود");
       }
     } catch {
       toast.error("خطا در آپلود تصویر");

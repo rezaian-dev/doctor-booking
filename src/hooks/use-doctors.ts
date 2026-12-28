@@ -1,10 +1,11 @@
+'use client';
+
 import { useSearchParams } from 'next/navigation';
-import useSWR from 'swr';
-import { doctorsApiKey } from '@/lib/utils/doctors-query'; // 🔗 Shared SWR key (SSR ↔ client parity)
+import { getDoctorsList } from '@/lib/actions/doctors-list';
+import { useActionCache, invalidateActionCache } from '@/lib/client/action-cache';
+import { buildDoctorsApiParams } from '@/lib/utils/doctors-query';
 
-const fetcher = (url: string) => fetch(url).then(r => r.json());
-
-// 🩺 Typed shape of each doctor returned by GET /api/doctors
+// 🩺 Typed shape of each doctor returned by the list action
 export interface DoctorSummary {
   _id:               string;
   name:              string;
@@ -22,25 +23,27 @@ export interface DoctorSummary {
   avgRating:         number;
 }
 
-// 📦 Full API response envelope
+// 📦 Response envelope
 export interface DoctorsApiResponse {
   doctors:    DoctorSummary[];
   totalPages: number;
 }
 
-// 🔑 Client-side SWR fetch keyed off the URL search params. The list skeleton-loads on
-//    first paint while the shell renders, then swaps smoothly via keepPreviousData. 🧠
+const DOCTORS_KEY = 'doctors:';
+
+// 🔑 Query follows the URL search params. The previous page stays visible while the next loads.
 export function useDoctors() {
   const sp = useSearchParams();
+  const query = buildDoctorsApiParams(sp).toString();
 
-  // ✅ Typed with DoctorsApiResponse — eliminates all unknown[] downstream.
-  //    Key built by the SAME helper the server uses → consistent params, no double-fetch.
-  return useSWR<DoctorsApiResponse>(
-    doctorsApiKey(sp),
-    fetcher,
-    {
-      keepPreviousData: true,
-      revalidateOnFocus: false,
-    },
+  return useActionCache<DoctorsApiResponse>(
+    `${DOCTORS_KEY}${query}`,
+    () => getDoctorsList(query) as Promise<DoctorsApiResponse>,
+    { keepPreviousData: true, group: DOCTORS_KEY },
   );
+}
+
+// 🔄 After a booking/cancel, every cached /doctors query is stale.
+export function invalidateDoctorsList(): void {
+  invalidateActionCache(DOCTORS_KEY);
 }

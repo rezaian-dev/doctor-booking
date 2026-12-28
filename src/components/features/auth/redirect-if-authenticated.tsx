@@ -4,20 +4,13 @@
 //    router.replace() keeps it a smooth soft nav. Confirms auth via the session summary (not the
 //    bare hint cookie) so a stale hint can't trap a real guest on the login page. 🧠✨
 
-import { SESSION_SUMMARY_KEY } from "@/lib/auth/session-hint";
-import { getSessionSummary } from "@/lib/actions/session";
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import useSWR from "swr";
 import { readSessionHint } from "@/lib/auth/session-hint";
 import { useMounted } from "@/hooks/use-mounted";
+import { useSessionSummary } from "@/hooks/use-session-summary";
 
-// 🔁 Same key + payload shape the header uses → SWR DEDUPES the request, so this adds
-//    ZERO extra network (the profile is usually already cached from the previous page).
-interface MeResponse {
-  user: unknown | null;
-}
-const fetcher = (): Promise<MeResponse> => getSessionSummary();
+// 🔁 Same cache key the header uses → the request is shared, so this adds no extra network.
 
 // 🚫 Never bounce users off the ban notice — anyone must be able to read it.
 const EXEMPT = new Set<string>(["/auth/banned"]);
@@ -33,9 +26,7 @@ export function RedirectIfAuthenticated({ children }: { children: React.ReactNod
   // 👁️ Only after hydration AND only when the hint says "maybe logged in" → fetch;
   //    guests (and the ban page) skip the network entirely.
   const hinted = mounted && readSessionHint() && !exempt;
-  const { data } = useSWR<MeResponse>(hinted ? SESSION_SUMMARY_KEY : null, fetcher, {
-    revalidateOnFocus: false,
-  });
+  const { data } = useSessionSummary(hinted);
 
   const isAuthed = Boolean(data?.user) && !exempt;
 

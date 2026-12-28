@@ -1,6 +1,7 @@
 // ⭐ Client Component — approve/reject/delete review actions with shadcn Button
 "use client";
 
+import { moderateReviewAction } from "@/lib/actions/admin";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Check, X, Trash2, LoaderCircle } from "lucide-react";
@@ -20,11 +21,7 @@ export default function ReviewModeration({ doctorId, reviewId, status }: ReviewM
   async function doAction(action: "approve" | "reject" | "delete") {
     setLoading(action);
     try {
-      const res = await fetch(`/api/admin/doctors/${doctorId}/reviews/${reviewId}`, {
-        method: action === "delete" ? "DELETE" : "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: action !== "delete" ? JSON.stringify({ status: action === "approve" ? "approved" : "rejected" }) : null,
-      });
+      const res = await moderateReviewAction(doctorId, reviewId, action);
       if (res.ok) {
         const msgs = { approve: "نظر تأیید شد", reject: "نظر رد شد", delete: "نظر حذف شد" };
         toast.success(msgs[action]);

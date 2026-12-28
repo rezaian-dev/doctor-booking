@@ -2,6 +2,7 @@
 //    Persian messages derive from entityLabel → zero drift.
 "use client";
 
+import type { AdminResult } from "@/lib/actions/admin";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Pencil, Trash2, LoaderCircle } from "lucide-react";
@@ -12,10 +13,11 @@ import { confirmToast } from "@/lib/utils/confirm-toast";
 interface EntityActionsProps {
   entityLabel: string; // 🏷️ e.g. "doctor" / "article" — drives all messages
   editHref: string;    // ✏️ /admin/doctors/123/edit
-  deleteUrl: string;   // 🗑️ /api/admin/doctors/123
+  entityId: string;
+  onDelete: (id: string) => Promise<AdminResult>; // 🗑️ admin Server Action (id-based)
 }
 
-export default function EntityActions({ entityLabel, editHref, deleteUrl }: EntityActionsProps) {
+export default function EntityActions({ entityLabel, editHref, entityId, onDelete }: EntityActionsProps) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
 
@@ -26,7 +28,7 @@ export default function EntityActions({ entityLabel, editHref, deleteUrl }: Enti
       confirmLabel: "حذف کن",
       onConfirm: async () => {
         setLoading(true);
-        const res = await fetch(deleteUrl, { method: "DELETE" });
+        const res = await onDelete(entityId);
         if (res.ok) {
           toast.success(`${entityLabel} حذف شد`);
           router.refresh();

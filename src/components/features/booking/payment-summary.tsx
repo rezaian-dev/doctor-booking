@@ -11,7 +11,7 @@ import { Separator }      from "@/components/ui/separator";
 import { toast }          from "sonner";
 import BankOption         from "./bank-option";
 import { formatFaNumber } from "@/lib/utils/persian-format";
-import { revalidateDoctorsClient } from "@/lib/utils/revalidate-doctors-client";
+import { bookAppointment } from "@/lib/actions/booking";
 const SERVICE_FEE = 0.1;
 // 💰 Deterministic fa formatting → identical SSR/CSR output, no hydration mismatch 🧠
 const fmt = (n: number) => formatFaNumber(n);
@@ -61,33 +61,27 @@ export default function PaymentSummary({
     try {
       await new Promise(r => setTimeout(r, 2000)); // ⏳ Simulate gateway
 
-      const res  = await fetch(`/api/doctors/${doctorId}/book`, {
-        method:  "POST",
-        headers: { "Content-Type": "application/json" },
-        // 🧑‍⚕️ forSelf drives whether the server trusts these fields or the account holder
-        body:    JSON.stringify({ date, time, forSelf: bookedForSelf, patientName, patientPhone }),
+      // 🚀 Server Action — replaces POST /api/doctors/:id/book. Auth + slot claim happen server-side.
+      const result = await bookAppointment({
+        doctorId,
+        date,
+        time,
+        forSelf: bookedForSelf,
+        patientName,
+        patientPhone,
       });
 
-      const text = await res.text();
-      let data: Record<string, unknown> = {};
-      try { data = JSON.parse(text) as Record<string, unknown>; }
-      catch { console.error("[book] non-JSON response:", text); }
-
-      if (!res.ok) {
-        toast.error((data.error as string) ?? "خطا در ثبت نوبت");
+      if (!result.ok) {
+        toast.error(result.error);
         return;
       }
 
-      // 🔄 Realtime: clear both client caches the booking invalidated server-side. router.refresh()
-      //    busts the Next Router Cache (RSC surfaces refetch); revalidateDoctorsClient() busts the
-      //    SWR cache behind /doctors that router.refresh() can't reach → instant sync. 🧠✨
-      await revalidateDoctorsClient();
+      // 🔄 The action revalidated the server caches; router.refresh() syncs RSC surfaces.
       router.refresh();
 
       // 🎫 Prefer the real DB tracking code so success page matches "My appointments";
       //    fall back to a local code only if the API somehow omitted it.
-      const booking      = (data.booking ?? {}) as { trackingCode?: string };
-      const trackingCode = booking.trackingCode ?? Date.now().toString(36).toUpperCase();
+      const trackingCode = result.trackingCode || Date.now().toString(36).toUpperCase();
 
       // ✅ replace — wipes entire booking flow (calendar → confirm → payment) from history
       //    User pressing back from success goes to doctor page, not back into booking

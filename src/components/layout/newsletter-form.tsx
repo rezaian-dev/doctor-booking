@@ -1,4 +1,5 @@
 "use client";
+import { subscribeNewsletterAction } from "@/lib/actions/public-forms";
 
 import { useState } from "react";
 import { ArrowLeft, LoaderCircle } from "lucide-react";
@@ -29,23 +30,18 @@ export function NewsletterForm({ compact = false }: { compact?: boolean }) {
     setLoading(true);
     try {
       // 🚀 Submit to the newsletter endpoint
-      const res = await fetch("/api/newsletter", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
-      });
-      const data = await res.json();
+      const data = await subscribeNewsletterAction(email);
 
-      if (res.ok) {
+      if (data.ok) {
         // ⚠️ Already-subscribed → warning toast (⚠️ icon); brand-new → success toast
         if (data.code === "ALREADY_SUBSCRIBED") {
-          toast.warning(data.message ?? "این ایمیل قبلاً ثبت شده است");
+          toast.warning(data.message);
         } else {
-          toast.success(data.message ?? "ایمیل شما با موفقیت ثبت شد");
+          toast.success(data.message);
         }
         setEmail(""); // 🧹 reset field either way
       } else {
-        toast.error(data.error ?? "خطا در ثبت ایمیل، دوباره تلاش کنید");
+        toast.error(data.error || "خطا در ثبت ایمیل، دوباره تلاش کنید");
       }
     } catch {
       // 🔌 Network / server unreachable

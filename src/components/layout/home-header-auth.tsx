@@ -1,9 +1,7 @@
 "use client";
 
-import { SESSION_SUMMARY_KEY } from "@/lib/auth/session-hint";
-import { getSessionSummary } from "@/lib/actions/session";
 import { useEffect, useSyncExternalStore } from "react";
-import useSWR from "swr";
+import { useSessionSummary } from "@/hooks/use-session-summary";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { Button } from "@/components/ui/button";
@@ -52,16 +50,6 @@ const UserDropdownMenu = dynamic(() => import("@/components/shared/user-dropdown
 });
 
 // 🧭 Header auth payload (=== GET the session summary)
-interface MeResponse {
-  user: { firstName: string; lastName: string; phone: string | null; avatar: string | null } | null;
-  unreadCount: number;
-}
-
-// 🔁 SWR dedupes: desktop + mobile widgets share one the session summary request. cache:"no-store"
-//    avoids replaying a stale { user: null } after a silent token refresh. 🩹
-const fetcher = (): Promise<MeResponse> => getSessionSummary();
-const SWR_KEY = SESSION_SUMMARY_KEY;
-const SWR_OPTS = { revalidateOnFocus: false } as const;
 
 // 🪪 Tri-state session from the non-httpOnly hint cookie: 'pending' (not read → empty
 //    placeholder), 'guest' (no hint → login CTA, no fetch), 'authed' (hint set → fetch +
@@ -80,7 +68,8 @@ function useSessionState(): SessionState {
 
 // 👤 Profile fetch — enabled only for logged-in users (guests never hit the network).
 function useAuthedProfile(enabled: boolean) {
-  const { data, error, isValidating } = useSWR<MeResponse>(enabled ? SWR_KEY : null, fetcher, SWR_OPTS);
+  // 🔁 Desktop + mobile widgets share one session-summary read (Server Action, shared cache).
+  const { data, error, isValidating } = useSessionSummary(enabled);
   const user = data?.user ?? null;
 
   // ✅ A result we can TRUST = a settled fetch (data or error) that is NOT mid-revalidation.

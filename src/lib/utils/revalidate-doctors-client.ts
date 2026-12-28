@@ -1,11 +1,8 @@
-import { mutate } from "swr";
+import { invalidateDoctorsList } from "@/hooks/use-doctors";
 
-// 🔄 Realtime (client): the /doctors list uses SWR, whose cache lives outside Next's Router Cache
-//    (router.refresh() can't touch it). After a book/cancel, clear every /api/doctors SWR key and
-//    revalidate so the freed/taken slot shows instantly. 🧠✨
-export const revalidateDoctorsClient = (): Promise<unknown> =>
-  mutate(
-    (key) => typeof key === "string" && key.startsWith("/api/doctors"),
-    undefined,
-    { revalidate: true },
-  );
+// 🔄 Realtime (client): after a book/cancel, mark every cached /doctors query stale so the
+//    freed/taken slot shows instantly. Server-side revalidation happens inside the actions.
+export const revalidateDoctorsClient = (): Promise<void> => {
+  invalidateDoctorsList();
+  return Promise.resolve();
+};

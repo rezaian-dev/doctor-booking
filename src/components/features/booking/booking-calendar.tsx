@@ -1,10 +1,8 @@
 'use client';
 
-import { SESSION_SUMMARY_KEY } from "@/lib/auth/session-hint";
-import { getSessionSummary } from "@/lib/actions/session";
 import { useState, useMemo, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
-import useSWR from 'swr';
+import { useSessionSummary } from '@/hooks/use-session-summary';
 import { toast } from 'sonner';
 import { Button }   from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
@@ -19,8 +17,6 @@ import {
 interface Schedule { date: string; times: string[] }
 interface Props     { schedule?: Schedule[]; doctorId?: string; isLoggedIn?: boolean }
 
-// 👤 Shared the session summary cache (same key as the header) → deduped, no extra request
-const meFetcher = (): Promise<{ user: unknown | null }> => getSessionSummary();
 
 const toJalaliStr   = dateToJalaliStr;
 const jalaliDisplay = jalaliDisplayDate;
@@ -32,8 +28,8 @@ const BookingCalendar = ({ schedule = [], doctorId = "", isLoggedIn: isLoggedInP
   // 🔐 Auth read only at click-time (the UI never depends on it), so resolving it client-side
   //    from the shared the session summary cache adds zero flicker and lets the doctor page skip the
   //    server cookie read → static/cached. An explicit prop still wins. 🧠✨
-  const { data: me } = useSWR(SESSION_SUMMARY_KEY, meFetcher, { revalidateOnFocus: false });
-  const isLoggedIn = isLoggedInProp ?? !!me?.user;
+  const session = useSessionSummary();
+  const isLoggedIn = isLoggedInProp ?? !!session.data?.user;
   // 🌍 Client time zone via an external store → no effect, no sync setState, no hydration
   //    mismatch: server snapshot is undefined, client reads the real tz on mount. 🧠
   const timeZone = useSyncExternalStore(

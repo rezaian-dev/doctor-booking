@@ -7,6 +7,7 @@ import type { Metadata } from "next";
 import { getAdminDoctors } from "@/lib/services/admin-doctors";
 import Pagination from "@/components/shared/pagination";
 import EntityActions from "@/components/admin/shared/entity-actions";
+import { deleteDoctorAction } from "@/lib/actions/admin";
 import { SearchFilter } from "@/components/admin/shared/search-filter";
 import VisitBadges from "@/components/admin/doctors/visit-badges";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -78,7 +79,7 @@ export default async function DoctorsPage({ searchParams }: PageProps) {
                     <p className="mt-0.5 text-xs text-neutral-400">{formatFaNumber(doc.visitFee)} تومان</p>
                     <VisitBadges online={doc.hasOnlineVisit} inPerson={doc.hasInPersonVisit} />
                   </div>
-                  <EntityActions entityLabel="دکتر" editHref={`/admin/doctors/${doc._id}/edit`} deleteUrl={`/api/admin/doctors/${doc._id}`} />
+                  <EntityActions entityLabel="دکتر" editHref={`/admin/doctors/${doc._id}/edit`} entityId={doc._id} onDelete={deleteDoctorAction} />
                 </div>
               ))}
             </div>
@@ -114,7 +115,7 @@ export default async function DoctorsPage({ searchParams }: PageProps) {
                       <TableCell className="px-3 py-3 text-xs text-neutral-500">{doc.medicalCode}</TableCell>
                       <TableCell className="px-3 py-3 text-xs text-neutral-600">{formatFaNumber(doc.visitFee)}</TableCell>
                       <TableCell className="px-3 py-3"><VisitBadges online={doc.hasOnlineVisit} inPerson={doc.hasInPersonVisit} /></TableCell>
-                      <TableCell className="px-3 py-3"><EntityActions entityLabel="دکتر" editHref={`/admin/doctors/${doc._id}/edit`} deleteUrl={`/api/admin/doctors/${doc._id}`} /></TableCell>
+                      <TableCell className="px-3 py-3"><EntityActions entityLabel="دکتر" editHref={`/admin/doctors/${doc._id}/edit`} entityId={doc._id} onDelete={deleteDoctorAction} /></TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

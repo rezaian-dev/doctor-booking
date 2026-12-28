@@ -1,6 +1,5 @@
-// 🔗 Single source of truth for turning URL search-params into the /api/doctors query. Shared by
-//    useDoctors (client) and the server page (SSR fallbackData) so the SWR key and prefetched data
-//    always match — no skeleton flash, no double-fetch. 🧠
+// Single source of truth for turning URL search params into the doctors list query. Used by the
+// client hook (useDoctors) and the server action (getDoctorsList) so the cache key and the data match.
 
 // 🪶 Minimal read-only shape satisfied by BOTH URLSearchParams and
 //    Next's ReadonlyURLSearchParams → callers pass either without casting.
@@ -51,7 +50,3 @@ export function buildDoctorsApiParams(sp: ReadonlyParams): URLSearchParams {
 
   return params;
 }
-
-// 🔗 Convenience: the full SWR key (path + query) for a given param set
-export const doctorsApiKey = (sp: ReadonlyParams): string =>
-  `/api/doctors?${buildDoctorsApiParams(sp).toString()}`;

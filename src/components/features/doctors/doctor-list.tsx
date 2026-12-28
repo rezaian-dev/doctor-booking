@@ -1,5 +1,7 @@
 'use client';
 
+import { SESSION_SUMMARY_KEY } from "@/lib/auth/session-hint";
+import { getSessionSummary } from "@/lib/actions/session";
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect } from 'react';
 import useSWR from 'swr';
@@ -11,9 +13,9 @@ import { ProfileCardSkeleton } from '@/components/shared/profile-card-skeleton';
 import { useDoctors } from '@/hooks/use-doctors';
 import type { DoctorSummary } from '@/hooks/use-doctors';
 
-// 👤 Minimal shape of /api/auth/me — only what we need to derive logged-in state
+// 👤 Minimal shape of the session summary — only what we need to derive logged-in state
 interface MeResponse { user: unknown | null }
-const meFetcher = (url: string): Promise<MeResponse> => fetch(url).then(r => r.json());
+const meFetcher = (): Promise<MeResponse> => getSessionSummary();
 
 // 🩺 The ONLY DB-driven section. Skeletons on first load; a light dim while
 //    revalidating after a user action. Filters/sort never live here → never blink. ✨
@@ -24,7 +26,7 @@ export default function DoctorList() {
   // 🔐 Auth resolved client-side via the same SWR key the header uses (deduped, no extra
   //    request, no server cookie read). undefined until it settles so <ActionButtons> probes
   //    lazily instead of treating a logged-in user as a guest. 🧠
-  const { data: me } = useSWR<MeResponse>('/api/auth/me', meFetcher, { revalidateOnFocus: false });
+  const { data: me } = useSWR<MeResponse>(SESSION_SUMMARY_KEY, meFetcher, { revalidateOnFocus: false });
   const isLoggedIn = me ? !!me.user : undefined;
 
   // 🌐 Client-side fetch (SWR). No SSR seed → cards skeleton-load while the stable

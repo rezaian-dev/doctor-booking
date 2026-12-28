@@ -30,6 +30,8 @@ const DoctorSchema = new Schema(
     city:     { type: String, required: true },
     gender:   { type: String, enum: ["male", "female"], required: true },
     photo:    { type: String, default: "" },
+    // 🧪 Sample/demo record marker (removable with scripts/seed-samples.mjs --remove)
+    isSample: { type: Boolean, default: false },
     visitFee:         { type: Number,  required: true },
     hasOnlineVisit:   { type: Boolean, default: false },
     hasInPersonVisit: { type: Boolean, default: true },

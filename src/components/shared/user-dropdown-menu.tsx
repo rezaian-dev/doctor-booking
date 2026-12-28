@@ -3,6 +3,7 @@
 // 🔧 suppressHydrationWarning on trigger: a11y-only id drift (invisible to user).
 'use client';
 
+import { authClient } from "@/lib/better-auth/client";
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -28,11 +29,11 @@ export default function UserDropdownMenu({ user, fullName, initials, unreadCount
   const handleLogout = async () => {
     setIsLoggingOut(true);
     try {
-      await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+      await authClient.signOut();
       // 🪪 Drop the client hint immediately → the header re-renders as a clean guest
       //    (login button, no skeleton) without waiting on the Set-Cookie round-trip. ✨
       clearSessionHintClient();
-      // 🧹 Wipe the ENTIRE SWR cache on logout — not just /api/auth/me. Every user-scoped key
+      // 🧹 Wipe the ENTIRE SWR cache on logout — not just the session summary. Every user-scoped key
       //    (/api/profile, /api/appointments, inbox …) is dropped so the NEXT user can never read
       //    the previous user's cached data on a soft nav. 🔑 Root cause of the /profile stale-data bug.
       //    revalidate:false → keys clear instantly; each page refetches fresh on its next mount. ✨

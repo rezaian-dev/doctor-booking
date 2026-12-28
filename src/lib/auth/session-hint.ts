@@ -47,3 +47,14 @@ export function notifyAuthChange(): void {
   window.dispatchEvent(new Event(AUTH_EVENT));          // 🔁 this tab
   try { localStorage.setItem(AUTH_EVENT, String(Date.now())); } catch { /* private mode */ } // 🪟 other tabs
 }
+
+// 🔑 SWR key for the signed-in summary (user + unread count). Fetched through the
+//    `getSessionSummary` Server Action; every consumer shares this one cache entry.
+export const SESSION_SUMMARY_KEY = "session-summary";
+
+// 🪪 Set the hint right after a successful sign-in/up from the client. The proxy keeps it in
+//    sync on later navigations; this only closes the gap until the next request. 👁️
+export function markSessionHintClient(): void {
+  if (typeof document === "undefined") return;
+  document.cookie = `${SESSION_HINT_COOKIE}=1; path=/; max-age=${7 * 24 * 60 * 60}; samesite=lax`;
+}

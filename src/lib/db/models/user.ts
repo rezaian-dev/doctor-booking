@@ -4,12 +4,14 @@ const UserSchema = new Schema(
   {
     firstName: { type: String, required: true },
     lastName:  { type: String, required: true },
-    phone:     { type: String, required: true, unique: true },
+    // 📱 Written by Better Auth (phone-number plugin). Optional until the OTP is verified; the
+    //    uniqueness index is partial so users without a phone never collide on null.
+    phone:     { type: String },
+    phoneVerified: { type: Boolean, default: false },
     // 📧 Optional — unique ONLY when present. `sparse` lets many users have no email
     //    without colliding on a null value (the signup form marks email optional).
     email:     { type: String, unique: true, sparse: true },
-    // 🔒 select:false — hash is never returned unless a query opts in via .select("+password")
-    password:  { type: String, required: true, select: false },
+    // 🔐 Passwords and sessions live in Better Auth's `accounts` / `sessions` collections.
     role:      { type: String, enum: ["admin", "user"], default: "user" },
     city:      { type: String, default: "" },
     // 🧾 Profile fields edited from /profile — must exist here or Mongoose's strict
@@ -22,6 +24,12 @@ const UserSchema = new Schema(
     isBanned:  { type: Boolean, default: false },
   },
   { timestamps: true }
+);
+
+// 📱 Unique phone, only for documents that actually have one (string type).
+UserSchema.index(
+  { phone: 1 },
+  { unique: true, partialFilterExpression: { phone: { $type: "string" } } }
 );
 
 export type IUser        = InferSchemaType<typeof UserSchema>;

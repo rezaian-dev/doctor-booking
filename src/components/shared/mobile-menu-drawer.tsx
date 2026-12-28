@@ -3,12 +3,13 @@
 //    payload. Controlled via open/onOpenChange so the trigger never vanishes. 🚀
 'use client';
 
+import { authClient } from "@/lib/better-auth/client";
 import { useState, type RefObject } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
-import { mutate } from 'swr'; // 🔄 invalidate the shared /api/auth/me cache on logout
-import { clearSessionHintClient, notifyAuthChange } from '@/lib/auth/session-hint'; // 🪪 drop hint + flip header live
+import { mutate } from 'swr'; // 🔄 invalidate the shared the session summary cache on logout
+import { clearSessionHintClient, notifyAuthChange, SESSION_SUMMARY_KEY } from '@/lib/auth/session-hint'; // 🪪 drop hint + flip header live
 import {
   Sheet, SheetClose, SheetContent,
   SheetDescription, SheetTitle,
@@ -50,12 +51,12 @@ export default function MobileMenuDrawer({ navItems, user, unreadCount = 0, open
   const handleLogout = async () => {
     setIsLoggingOut(true);
     try {
-      await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+      await authClient.signOut();
       // 🪪 Drop the client hint instantly so the header renders a clean guest right away.
       clearSessionHintClient();
       // 🔄 CLEAR the shared profile cache (not { user: null }) → a cached null would be read as a
       //    guest button on the next login. undefined = "unknown" → next login shows skeleton→avatar. ✨
-      await mutate('/api/auth/me', undefined, { revalidate: false });
+      await mutate(SESSION_SUMMARY_KEY, undefined, { revalidate: false });
       // 📣 Notify every mounted header to re-read the cleared hint live.
       notifyAuthChange();
       onOpenChange(false);

@@ -10,6 +10,7 @@ const ArticleSchema = new Schema(
     author:      { type: String, default: '' },
     status:      { type: String, enum: ['draft', 'published'], default: 'draft' },
     tags:        [{ type: String }],
+    isSample:    { type: Boolean, default: false }, // 🧪 Sample/demo record marker
   },
   { timestamps: true }
 );

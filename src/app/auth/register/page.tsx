@@ -4,10 +4,12 @@ import { FC, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm, useWatch, useFormState } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { mutate } from 'swr'; // 🔄 warm the shared /api/auth/me cache
+import { mutate } from 'swr';
 import { toast } from 'sonner';
 import { RegisterInput, registerSchema, OtpInput, otpSchema } from '@/lib/validations/auth';
-import { notifyAuthChange } from '@/lib/auth/session-hint'; // 📣 flip the header live
+import { notifyAuthChange, markSessionHintClient, SESSION_SUMMARY_KEY } from '@/lib/auth/session-hint';
+import { authClient, authErrorMessage } from '@/lib/better-auth/client';
+import { isPhoneAvailable } from '@/lib/actions/auth';
 import { toEnDigits } from '@/lib/utils/persian-format';
 import { AuthForm } from '@/components/features/auth/auth-form';
 import { SignupFormStep } from '@/components/features/auth/signup-form-step';
@@ -15,98 +17,97 @@ import { OTPVerificationStep } from '@/components/features/auth/otp-verification
 
 type Step = 'form' | 'otp';
 
-// 🧾 Error payload surfaced by the API (attempts + resend hint)
-type ApiErrorData = { attemptsLeft?: number; requireResend?: boolean };
+// 📧 Better Auth requires an email on sign-up. When the visitor leaves it empty we use an
+//    internal, non-deliverable address derived from the phone number (never shown as a contact).
+const placeholderEmail = (phone: string) => `${phone.replace(/\D/g, '')}@phone.invalid`;
 
 const Page: FC = () => {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [step, setStep] = useState<Step>('form');
-  const [userData, setUserData] = useState<RegisterInput | null>(null);
-  const [attemptsLeft, setAttemptsLeft] = useState<number | null>(null);
+  const [account, setAccount] = useState<RegisterInput | null>(null);
 
   const signupForm = useForm<RegisterInput>({ resolver: zodResolver(registerSchema) });
   const otpForm = useForm<OtpInput>({ resolver: zodResolver(otpSchema) });
 
-  // 🧲 Compiler-safe reactive reads — useWatch/useFormState are memoizable, whereas watch()
-  //    + the formState proxy make React Compiler skip memoizing this component. ⚡
   const otpValue = useWatch({ control: otpForm.control, name: 'otp' });
   const signupState = useFormState({ control: signupForm.control });
   const otpState = useFormState({ control: otpForm.control });
 
-  // 🌐 Generic POST helper — throws on non-2xx, attaching the JSON body so callers
-  //    can read structured fields (attemptsLeft, requireResend) alongside the message.
-  const post = async (url: string, data: unknown) => {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
+  const finishSignup = () => {
+    markSessionHintClient();
+    mutate(SESSION_SUMMARY_KEY, undefined, { revalidate: true });
+    mutate('/api/profile', undefined, { revalidate: false });
+    notifyAuthChange();
+    startTransition(() => {
+      router.push('/profile');
     });
-    const json = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      const err = new Error(json.error || 'خطا در سرور') as Error & { data?: ApiErrorData };
-      err.data = json;
-      throw err;
-    }
-    return json;
   };
 
-  // 📝 Step 1 — submit registration, then move to OTP
+  // 📝 Step 1 — create the account (Better Auth signs it in), then send the SMS code
   const handleSignup = async (data: RegisterInput) => {
-    try {
-      await post('/api/auth/register', data);
-      setUserData(data);
-      setAttemptsLeft(null);
-      setStep('otp');
-      toast.success('کد تأیید ارسال شد');
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'خطا');
+    if (!(await isPhoneAvailable(data.phone))) {
+      toast.error('این شماره قبلاً ثبت شده است');
+      return;
     }
-  };
 
-  // ✅ Step 2 — verify the OTP and enter the app
-  const handleVerify = async (data: OtpInput) => {
-    if (!userData) return;
-    try {
-      await post('/api/auth/verify-otp', { ...userData, otp: data.otp });
-      setAttemptsLeft(null);
-      toast.success('حساب ایجاد شد');
-      // 🧹 Clear any stale cached profile + refetch BEFORE notifying → header shows skeleton→avatar,
-      //    never misreads a stale { user: null } as a guest. Same root-cause guard as login. 🧠✨
-      mutate('/api/auth/me', undefined, { revalidate: true });
-      // 🧼 Also drop any stale cached /profile data so the new account never inherits it —
-      //    refetches fresh on /profile mount → fully realtime, no manual reload. 🧠✨
-      mutate('/api/profile', undefined, { revalidate: false });
-      notifyAuthChange();
-      // 🚀 Soft nav only — router.refresh() forced a full Server-Component re-render/flash.
-      startTransition(() => {
-        router.push('/profile');
-      });
-    } catch (err) {
-      const info = (err as { data?: ApiErrorData }).data;
-      toast.error(err instanceof Error ? err.message : 'خطا');
-      if (info?.requireResend) {
-        // 🧹 Code is gone — clear the field and nudge the user to request a new one
-        otpForm.reset();
-        setAttemptsLeft(null);
-      } else if (typeof info?.attemptsLeft === 'number') {
-        setAttemptsLeft(info.attemptsLeft);
+    const name = `${data.firstName} ${data.lastName}`;
+    const email = data.email || placeholderEmail(data.phone);
+    const fields = { firstName: data.firstName, lastName: data.lastName };
+
+    let { error } = await authClient.signUp.email({ email, password: data.password, name, ...fields });
+    if (error?.code === 'USER_ALREADY_EXISTS' || error?.code === 'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL') {
+      // 🔁 Same person retrying after an unfinished sign-up (account exists, phone never verified):
+      //    continue only if the password matches that account.
+      const retry = await authClient.signIn.email({ email, password: data.password });
+      if (retry.error) {
+        toast.error(authErrorMessage(error));
+        return;
       }
+      error = null;
     }
+    if (error) {
+      toast.error(authErrorMessage(error));
+      return;
+    }
+
+    const sent = await authClient.phoneNumber.sendOtp({ phoneNumber: data.phone });
+    if (sent.error) {
+      toast.error(authErrorMessage(sent.error));
+      return;
+    }
+
+    setAccount(data);
+    otpForm.reset();
+    setStep('otp');
+    toast.success('کد تأیید ارسال شد');
   };
 
-  // 🔁 Resend OTP via dedicated endpoint — skips duplicate/ban checks
-  //    that belong only to the initial registration step.
-  const handleResend = async () => {
-    if (!userData) return;
-    try {
-      await post('/api/auth/resend-otp', { phone: userData.phone });
-      otpForm.reset();
-      setAttemptsLeft(null);
-      toast.success('کد جدید ارسال شد');
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'خطا');
+  // ✅ Step 2 — verify the phone; the signed-in account gets it attached
+  const handleVerify = async (data: OtpInput) => {
+    if (!account) return;
+    const { error } = await authClient.phoneNumber.verify({
+      phoneNumber: account.phone,
+      code: data.otp,
+      updatePhoneNumber: true, // 📱 attach the verified phone to the account that just signed up
+    });
+    if (error) {
+      toast.error(authErrorMessage(error));
+      return;
     }
+    toast.success('حساب ایجاد شد');
+    finishSignup();
+  };
+
+  const handleResend = async () => {
+    if (!account) return;
+    const { error } = await authClient.phoneNumber.sendOtp({ phoneNumber: account.phone });
+    if (error) {
+      toast.error(authErrorMessage(error));
+      return;
+    }
+    otpForm.reset();
+    toast.success('کد جدید ارسال شد');
   };
 
   return (
@@ -127,24 +128,21 @@ const Page: FC = () => {
       ) : (
         <OTPVerificationStep
           otpValue={otpValue ?? ''}
-          // 🔢 Normalize to ASCII digits only → identical hash regardless of keyboard
           onOtpChange={(v) =>
-            otpForm.setValue('otp', toEnDigits(v).replace(/\D/g, '').slice(0, 5), {
-              shouldValidate: true,
-            })
+            otpForm.setValue('otp', toEnDigits(v).replace(/\D/g, '').slice(0, 5), { shouldValidate: true })
           }
           otpError={otpState.errors.otp?.message ?? ''}
-          attemptsLeft={attemptsLeft}
+          attemptsLeft={null}
           isSubmitting={otpState.isSubmitting || isPending}
           onSubmit={otpForm.handleSubmit(handleVerify)}
           onResend={handleResend}
           onBack={() => {
+            // 🔙 The account already exists and is signed in; going back only re-opens the form
             otpForm.reset();
-            setAttemptsLeft(null);
             setStep('form');
           }}
-          phoneNumber={userData?.phone || ''}
-          userInfo={`ثبت‌نام با نام ${userData?.firstName} ${userData?.lastName}`}
+          phoneNumber={account?.phone || ''}
+          userInfo={`ثبت‌نام با نام ${account?.firstName} ${account?.lastName}`}
         />
       )}
     </AuthForm>

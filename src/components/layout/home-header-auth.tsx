@@ -1,5 +1,7 @@
 "use client";
 
+import { SESSION_SUMMARY_KEY } from "@/lib/auth/session-hint";
+import { getSessionSummary } from "@/lib/actions/session";
 import { useEffect, useSyncExternalStore } from "react";
 import useSWR from "swr";
 import Link from "next/link";
@@ -49,16 +51,16 @@ const UserDropdownMenu = dynamic(() => import("@/components/shared/user-dropdown
   loading: () => <DesktopUserSkeleton />,
 });
 
-// 🧭 Header auth payload (=== GET /api/auth/me)
+// 🧭 Header auth payload (=== GET the session summary)
 interface MeResponse {
   user: { firstName: string; lastName: string; phone: string | null; avatar: string | null } | null;
   unreadCount: number;
 }
 
-// 🔁 SWR dedupes: desktop + mobile widgets share one /api/auth/me request. cache:"no-store"
+// 🔁 SWR dedupes: desktop + mobile widgets share one the session summary request. cache:"no-store"
 //    avoids replaying a stale { user: null } after a silent token refresh. 🩹
-const fetcher = (url: string): Promise<MeResponse> => fetch(url, { cache: "no-store" }).then((r) => r.json());
-const SWR_KEY = "/api/auth/me";
+const fetcher = (): Promise<MeResponse> => getSessionSummary();
+const SWR_KEY = SESSION_SUMMARY_KEY;
 const SWR_OPTS = { revalidateOnFocus: false } as const;
 
 // 🪪 Tri-state session from the non-httpOnly hint cookie: 'pending' (not read → empty

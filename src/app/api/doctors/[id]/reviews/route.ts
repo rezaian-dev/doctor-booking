@@ -4,7 +4,7 @@ import { connectDB } from '@/lib/db/connection';
 import { Doctor } from '@/lib/db/models/doctor';
 import type { IDoctor } from '@/lib/db/models/doctor';
 import { User } from '@/lib/db/models/user';
-import { verifyAccessToken } from '@/lib/auth/jwt';
+import { getCurrentUserId } from '@/lib/auth/current-user';
 import { reviewSchema } from '@/lib/validations/review';
 
 type RouteContext = { params: Promise<{ id: string }> };
@@ -24,14 +24,10 @@ export async function GET(_req: NextRequest, ctx: RouteContext) {
 export async function POST(req: NextRequest, ctx: RouteContext) {
   const { id } = await ctx.params;
 
-  // 🔐 Auth from cookie
-  const token = req.cookies.get('accessToken')?.value;
-  if (!token)
+  // 🔐 Auth via the Better Auth session
+  const userId = await getCurrentUserId();
+  if (!userId)
     return NextResponse.json({ error: 'برای ثبت نظر ابتدا وارد شوید' }, { status: 401 });
-
-  const payload = await verifyAccessToken(token);
-  if (!payload?.userId)
-    return NextResponse.json({ error: 'توکن نامعتبر است' }, { status: 401 });
 
   // ✅ Validate body
   const body = await req.json();
@@ -42,7 +38,7 @@ export async function POST(req: NextRequest, ctx: RouteContext) {
   await connectDB();
 
   // 👤 Resolve the reviewer's name from the DB
-  const user = await User.findById(payload.userId)
+  const user = await User.findById(userId)
     .select('firstName lastName')
     .lean() as { firstName: string; lastName: string } | null;
 
@@ -55,7 +51,7 @@ export async function POST(req: NextRequest, ctx: RouteContext) {
   //    doctor, so a double-submit can never create two reviews. One per user. 🔒
   const guardFilter: QueryFilter<IDoctor> = {
     _id: id,
-    'reviews.userId': { $ne: String(payload.userId) },
+    'reviews.userId': { $ne: String(userId) },
   };
 
   // 💾 Save the review (atomically gated)
@@ -65,7 +61,7 @@ export async function POST(req: NextRequest, ctx: RouteContext) {
       $push: {
         reviews: {
           ...parsed.data,
-          userId: payload.userId,
+          userId: userId,
           userName,
           status: 'pending',
         },

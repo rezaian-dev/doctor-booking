@@ -57,7 +57,7 @@ async function ConfirmDetail({ searchParams }: Props) {
 
   // 👤 Logged-in user prefilled, otherwise a guest placeholder
   const currentUser = user
-    ? { name: `${user.firstName} ${user.lastName}`, phone: user.phone }
+    ? { name: `${user.firstName} ${user.lastName}`, phone: user.phone ?? "" }
     : { name: "کاربر مهمان", phone: "" };
 
   return (

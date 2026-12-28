@@ -9,6 +9,7 @@ export const profileSchema = z.object({
   email:        z.string().regex(REGEX.EMAIL_OPT,          "ایمیل معتبر نیست").optional(),
   city:         z.string().optional(),
   password:     z.string().regex(REGEX.PASSWORD_OPT,       "رمز عبور: حداقل ۸ کاراکتر، شامل حرف و عدد").optional(),
+  currentPassword: z.string().optional(), // 🔑 required by the server only when `password` is set
   birthDate:    z.string().optional(),
   gender:       z.enum(["male", "female", ""]).optional(),
 });

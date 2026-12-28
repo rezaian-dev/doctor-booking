@@ -1,16 +1,12 @@
-// 🔑 Server-only auth helpers shared by Server Actions — single source of truth for "who is
-//    calling?", replacing the duplicated getUserId/getAdminId pair in each action file.
-import { cookies } from "next/headers";
-import { verifyAccessToken } from "@/lib/auth/jwt";
+// 🔑 Server-only helpers shared by Server Actions — "who is calling?" via the Better Auth session.
+import { getSessionUser } from "@/lib/auth/session";
 import { connectDB } from "@/lib/db/connection";
 import { User } from "@/lib/db/models/user";
 
-// 👤 Current user id from the access-token cookie (null when missing/invalid)
+// 👤 Current user id from the Better Auth session (null when signed out / banned)
 export async function getCurrentUserId(): Promise<string | null> {
-  const token = (await cookies()).get("accessToken")?.value;
-  if (!token) return null;
-  const payload = await verifyAccessToken(token).catch(() => null);
-  return payload?.userId ? String(payload.userId) : null;
+  const user = await getSessionUser();
+  return user?.id ? String(user.id) : null;
 }
 
 // 👮 Same id, but only if the live DB role is admin — otherwise null

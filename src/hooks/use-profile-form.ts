@@ -1,5 +1,6 @@
 'use client';
 
+import { SESSION_SUMMARY_KEY } from "@/lib/auth/session-hint";
 import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -114,9 +115,9 @@ export function useProfileForm(initialProfile: UserProfile) {
         }
         if (!res.ok) throw new Error(await readError(res, 'خطا در به‌روزرسانی'));
 
-        // 🔄 Revalidate the profile page AND the header payload (/api/auth/me) so the
+        // 🔄 Revalidate the profile page AND the header payload (the session summary) so the
         //    avatar + name in the header update live — no manual refresh. ✨
-        await Promise.all([mutate('/api/profile'), mutate('/api/auth/me')]);
+        await Promise.all([mutate('/api/profile'), mutate(SESSION_SUMMARY_KEY)]);
         router.refresh(); // ✅ Re-sync server components with the new data
 
         toast.success('پروفایل به‌روزرسانی شد');

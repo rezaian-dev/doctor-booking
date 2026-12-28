@@ -1,9 +1,8 @@
 // 🔐 Centralized admin authentication — single source of truth for the admin module.
 // Wrapped in React `cache()` so layout + page share ONE DB read per request (no duplication).
 import { cache } from "react";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { verifyAccessToken } from "@/lib/auth/jwt";
+import { getSessionUser } from "@/lib/auth/session";
 import { connectDB } from "@/lib/db/connection";
 import { User } from "@/lib/db/models/user";
 
@@ -17,18 +16,15 @@ export interface AdminUser {
   role: string;
 }
 
-// 🔍 Read the current admin from the access-token cookie. Returns null when absent/invalid.
-// `cache()` dedupes this across the whole request tree (layout + nested pages).
+// 🔍 Read the current admin from the Better Auth session. Returns null when signed out,
+//    banned, or not an admin. `cache()` dedupes this across the request tree.
 export const getAdmin = cache(async (): Promise<AdminUser | null> => {
-  const token = (await cookies()).get("accessToken")?.value;
-  if (!token) return null;
-
-  const payload = await verifyAccessToken(token).catch(() => null);
-  if (!payload?.userId) return null;
+  const sessionUser = await getSessionUser();
+  if (!sessionUser) return null;
 
   await connectDB();
 
-  const user = await User.findById(payload.userId)
+  const user = await User.findById(sessionUser.id)
     .select("firstName lastName email avatar role isBanned")
     .lean<{
       _id: unknown;
@@ -40,8 +36,6 @@ export const getAdmin = cache(async (): Promise<AdminUser | null> => {
       isBanned?: boolean;
     }>();
 
-  // 🚫 Block banned users & non-admins (ban enforcement moved here from the
-  //    edge proxy, which can no longer touch the DB).
   if (!user || user.isBanned || user.role !== "admin") return null;
 
   return {
@@ -55,7 +49,6 @@ export const getAdmin = cache(async (): Promise<AdminUser | null> => {
 });
 
 // 🛡️ Guard helper — redirects to login when not an admin. Use at module boundaries.
-// The expensive read stays cached; only the redirect side-effect lives here.
 export async function requireAdmin(): Promise<AdminUser> {
   const admin = await getAdmin();
   if (!admin) redirect("/auth/login");

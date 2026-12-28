@@ -2,6 +2,7 @@
 //    wants ESC and outside-click to dismiss, which is Radix Dialog's built-in behavior. ✨
 "use client";
 
+import { authClient } from "@/lib/better-auth/client";
 import { useState } from "react";
 import { LoaderCircle, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -26,7 +27,7 @@ export default function LogoutButton() {
   async function handleLogout() {
     setLoading(true);
     try {
-      await fetch("/api/auth/logout", { method: "POST" });
+      await authClient.signOut();
     } catch {
       // 🛡️ Ignore — cookies are cleared server-side; we redirect home regardless.
     }

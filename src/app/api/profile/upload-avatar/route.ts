@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { writeFile, unlink, mkdir } from 'fs/promises';
 import { join } from 'path';
 import { existsSync } from 'fs';
-import { cookies } from 'next/headers';
 import { getAuthUserDoc } from '@/lib/auth/session';
 
 const DIR = join(process.cwd(), 'public', 'uploads', 'avatars');
@@ -26,10 +25,8 @@ async function ensureDir() {
 // 📸 Upload avatar image
 export async function POST(req: NextRequest) {
   try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get('accessToken')?.value;
 
-    const user = await getAuthUserDoc(token || '');
+    const user = await getAuthUserDoc();
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -71,10 +68,8 @@ export async function POST(req: NextRequest) {
 // 🗑️ Delete avatar image
 export async function DELETE() {
   try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get('accessToken')?.value;
 
-    const user = await getAuthUserDoc(token || '');
+    const user = await getAuthUserDoc();
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }

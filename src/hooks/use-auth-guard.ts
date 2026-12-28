@@ -2,19 +2,20 @@
 
 import { useCallback, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
+import { getSessionSummary } from '@/lib/actions/session';
 
 /**
  * useAuthGuard — gate a protected action behind a client-side auth check.
  * Returns `guard(onAuthorized)`: runs the callback if logged in, else shows a
  * Sonner toast. Pass `isLoggedIn` from the server to skip the network probe;
- * otherwise auth is checked once via /api/user/me and cached for the mount.
+ * otherwise auth is checked once via the session summary and cached for the mount.
  */
 export function useAuthGuard(isLoggedIn?: boolean) {
   const router = useRouter();
-  // 🗃️ Cache auth so /api/user/me is hit at most once per mount
+  // 🗃️ Cache auth so the session summary is hit at most once per mount
   const authChecked = useRef<boolean | null>(isLoggedIn ?? null);
-  // 🔁 Auth may arrive after mount (resolved via /api/auth/me), so keep the ref fresh when a
-  //    concrete boolean is given; falls back to a lazy /api/user/me probe while undefined. 🧠
+  // 🔁 Auth may arrive after mount (resolved via the session summary), so keep the ref fresh when a
+  //    concrete boolean is given; falls back to a lazy the session summary probe while undefined. 🧠
   useEffect(() => {
     if (typeof isLoggedIn === 'boolean') authChecked.current = isLoggedIn;
   }, [isLoggedIn]);
@@ -24,9 +25,8 @@ export function useAuthGuard(isLoggedIn?: boolean) {
       // 🔎 Resolve auth lazily only when the server didn't provide it
       if (authChecked.current === null) {
         try {
-          const res = await fetch('/api/user/me', { credentials: 'include' });
-          const data = await res.json();
-          authChecked.current = !!data?.user;
+          const data = await getSessionSummary();
+          authChecked.current = !!data.user;
         } catch {
           authChecked.current = false;
         }

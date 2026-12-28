@@ -7,6 +7,7 @@ const CitySchema = new Schema(
     label:    { type: String, required: true },  // 📄 Persian display label — MUST match Doctor.city
     province: { type: String, required: true },  // 🗺️ Province (for grouping & richer UI)
     order:    { type: Number, default: 0 },      // 🔢 Optional manual sort weight
+    isSample: { type: Boolean, default: false }, // 🧪 Sample/demo record marker
   },
   { timestamps: true, collection: "cities" }
 );

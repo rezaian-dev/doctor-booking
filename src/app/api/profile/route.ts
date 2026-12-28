@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { hash } from 'bcryptjs';
-import { cookies } from 'next/headers';
+import { headers } from 'next/headers';
+import { APIError } from 'better-auth/api';
+import { auth } from '@/lib/better-auth/auth';
 import { getAuthUserDoc } from '@/lib/auth/session';
 import { checkDuplicatesForUpdate } from '@/lib/utils/check-duplicates';
 import { toPublicUser } from '@/lib/auth/public-user';
@@ -10,10 +11,8 @@ const ALLOWED = ['firstName', 'lastName', 'email', 'phone', 'nationalCode', 'bir
 // 📄 Fetch user profile
 export async function GET() {
   try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get('accessToken')?.value;
 
-    const user = await getAuthUserDoc(token || '');
+    const user = await getAuthUserDoc();
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -28,10 +27,8 @@ export async function GET() {
 // ✏️ Update user profile
 export async function PATCH(req: NextRequest) {
   try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get('accessToken')?.value;
 
-    const user = await getAuthUserDoc(token || '');
+    const user = await getAuthUserDoc();
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -61,8 +58,27 @@ export async function PATCH(req: NextRequest) {
     ALLOWED.forEach(f => {
       if (f in body) updates[f] = body[f] || undefined;
     });
+    // 🔐 Password lives in Better Auth's credential account → change it through Better Auth
+    //    (it verifies the current password and revokes other sessions).
     if (body.password?.trim()) {
-      updates.password = await hash(body.password.trim(), 12);
+      if (!body.currentPassword?.trim()) {
+        return NextResponse.json({ error: 'برای تغییر رمز، رمز فعلی را وارد کنید' }, { status: 400 });
+      }
+      try {
+        await auth.api.changePassword({
+          headers: await headers(),
+          body: {
+            currentPassword: body.currentPassword.trim(),
+            newPassword: body.password.trim(),
+            revokeOtherSessions: true,
+          },
+        });
+      } catch (err) {
+        if (err instanceof APIError) {
+          return NextResponse.json({ error: 'رمز فعلی نادرست است', field: 'currentPassword' }, { status: 400 });
+        }
+        throw err;
+      }
     }
 
     // 💾 Save changes

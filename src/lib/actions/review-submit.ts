@@ -1,11 +1,10 @@
 // ⭐ Submit review server action — extracted from (main)/doctors/[id]/comment/page.tsx
 "use server";
 
-import { cookies } from "next/headers";
 import { connectDB } from "@/lib/db/connection";
 import { Doctor } from "@/lib/db/models/doctor";
 import { User } from "@/lib/db/models/user";
-import { verifyAccessToken } from "@/lib/auth/jwt";
+import { getCurrentUserId } from "@/lib/auth/current-user";
 import { reviewSchema } from "@/lib/validations/review";
 import type { QueryFilter } from "mongoose";
 import type { IDoctor } from "@/lib/db/models/doctor";
@@ -14,15 +13,12 @@ export async function submitReview(doctorId: string, data: unknown): Promise<voi
   const parsed = reviewSchema.safeParse(data);
   if (!parsed.success) throw new Error("اطلاعات نامعتبر است");
 
-  const token = (await cookies()).get("accessToken")?.value;
-  if (!token) throw new Error("برای ثبت نظر ابتدا وارد شوید");
-
-  const payload = await verifyAccessToken(token);
-  if (!payload?.userId) throw new Error("توکن نامعتبر است");
+  const userId = await getCurrentUserId();
+  if (!userId) throw new Error("برای ثبت نظر ابتدا وارد شوید");
 
   await connectDB();
 
-  const dbUser = (await User.findById(payload.userId)
+  const dbUser = (await User.findById(userId)
     .select("firstName lastName avatar")
     .lean()) as { firstName: string; lastName: string; avatar?: string } | null;
 
@@ -32,7 +28,7 @@ export async function submitReview(doctorId: string, data: unknown): Promise<voi
   //    reviewed this doctor, so a double-submit can't create two reviews. 🧱
   const guardFilter: QueryFilter<IDoctor> = {
     _id: doctorId,
-    "reviews.userId": { $ne: String(payload.userId) },
+    "reviews.userId": { $ne: String(userId) },
   };
   let found;
   try {
@@ -42,7 +38,7 @@ export async function submitReview(doctorId: string, data: unknown): Promise<voi
         $push: {
           reviews: {
             ...parsed.data,
-            userId:     payload.userId,
+            userId:     userId,
             userName:   `${dbUser.firstName} ${dbUser.lastName}`,
             userAvatar: dbUser.avatar ?? "",
             status:     "pending",

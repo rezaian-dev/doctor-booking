@@ -1,9 +1,11 @@
 "use client";
 
 // 🛡️ Soft guard for /auth/*: replaces the old proxy redirect that hard-reloaded the page.
-//    router.replace() keeps it a smooth soft nav. Confirms auth via /api/auth/me (not the
+//    router.replace() keeps it a smooth soft nav. Confirms auth via the session summary (not the
 //    bare hint cookie) so a stale hint can't trap a real guest on the login page. 🧠✨
 
+import { SESSION_SUMMARY_KEY } from "@/lib/auth/session-hint";
+import { getSessionSummary } from "@/lib/actions/session";
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import useSWR from "swr";
@@ -15,8 +17,7 @@ import { useMounted } from "@/hooks/use-mounted";
 interface MeResponse {
   user: unknown | null;
 }
-const fetcher = (url: string): Promise<MeResponse> =>
-  fetch(url, { cache: "no-store" }).then((r) => r.json());
+const fetcher = (): Promise<MeResponse> => getSessionSummary();
 
 // 🚫 Never bounce users off the ban notice — anyone must be able to read it.
 const EXEMPT = new Set<string>(["/auth/banned"]);
@@ -32,7 +33,7 @@ export function RedirectIfAuthenticated({ children }: { children: React.ReactNod
   // 👁️ Only after hydration AND only when the hint says "maybe logged in" → fetch;
   //    guests (and the ban page) skip the network entirely.
   const hinted = mounted && readSessionHint() && !exempt;
-  const { data } = useSWR<MeResponse>(hinted ? "/api/auth/me" : null, fetcher, {
+  const { data } = useSWR<MeResponse>(hinted ? SESSION_SUMMARY_KEY : null, fetcher, {
     revalidateOnFocus: false,
   });
 

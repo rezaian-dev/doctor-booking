@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { cookies }        from "next/headers";
 import { revalidateTag, revalidatePath } from "next/cache";
 import { connectDB }      from "@/lib/db/connection";
 import { Doctor }         from "@/lib/db/models/doctor";
@@ -13,10 +12,8 @@ type RouteCtx = { params: Promise<{ id: string }> };
 // 🚀 POST /api/doctors/:id/book  —  body: { date: "1404-12-13", time: "11:00" }
 export async function POST(req: NextRequest, { params }: RouteCtx): Promise<NextResponse> {
 
-  // 🔐 Auth via httpOnly cookie
-  const token = (await cookies()).get("accessToken")?.value;
-
-  const user = await getAuthUserDoc(token ?? "");
+  // 🔐 Auth via the Better Auth session
+  const user = await getAuthUserDoc();
 
   if (!user)
     return NextResponse.json({ error: "لطفاً ابتدا وارد شوید" }, { status: 401 });

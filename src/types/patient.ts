@@ -9,7 +9,8 @@ export interface UserProfile {
     email?: string;             // ✉️ Optional contact email
     phone: string;              // 📱 Required mobile number (e.g., "09123456789")
     imageUrl?: string;          // 🖼️ Profile image URL (CDN-hosted)
-    password?: string;          // 🔑 Only used during registration/update
+    password?: string;          // 🔑 New password (update only)
+    currentPassword?: string;   // 🔑 Required with `password` (verified by Better Auth)
 }
 
 // 🌐 API Response types

@@ -3,6 +3,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath, revalidateTag } from "next/cache";
+import { requireAdminId } from "@/lib/auth/current-user";
 import { connectDB } from "@/lib/db/connection";
 import { Article } from "@/lib/db/models/article";
 
@@ -58,6 +59,7 @@ export async function createArticle(
   _: ArticleFormState,
   formData: FormData
 ): Promise<ArticleFormState> {
+  if (!(await requireAdminId())) return { error: "دسترسی مدیر لازم است" };
   const data = parseArticleForm(formData);
   if (!data.title || !data.content)
     return { error: "عنوان و محتوا الزامی است" };
@@ -80,6 +82,7 @@ export async function updateArticle(
   _: ArticleFormState,
   formData: FormData
 ): Promise<ArticleFormState> {
+  if (!(await requireAdminId())) return { error: "دسترسی مدیر لازم است" };
   const data = parseArticleForm(formData);
   if (!data.title || !data.content)
     return { error: "عنوان و محتوا الزامی است" };

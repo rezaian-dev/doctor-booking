@@ -3,6 +3,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath, revalidateTag } from "next/cache";
+import { requireAdminId } from "@/lib/auth/current-user";
 import { connectDB } from "@/lib/db/connection";
 import { Doctor } from "@/lib/db/models/doctor";
 import { DoctorServerSchema, mapZodIssues } from "@/lib/validations/doctor";
@@ -67,6 +68,7 @@ export async function createDoctor(
   _: DoctorFormState,
   formData: FormData
 ): Promise<DoctorFormState> {
+  if (!(await requireAdminId())) return { error: "دسترسی مدیر لازم است" };
   const raw = parseForm(formData);
   const parsed = DoctorServerSchema.safeParse(raw);
 
@@ -93,6 +95,7 @@ export async function updateDoctor(
   _: DoctorFormState,
   formData: FormData
 ): Promise<DoctorFormState> {
+  if (!(await requireAdminId())) return { error: "دسترسی مدیر لازم است" };
   const raw = parseForm(formData);
   const parsed = DoctorServerSchema.safeParse(raw);
 
